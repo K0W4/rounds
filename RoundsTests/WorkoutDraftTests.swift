@@ -8,17 +8,17 @@ struct WorkoutDraftTests {
         return WorkoutDraft.manual(for: PlanCalendar.workout(on: date), on: date)
     }
 
-    @Test func initialTestDefaultsToTwentyMinuteTest() {
+    @Test func firstCindyIsTwentyMinutes() {
         let d = draft(2026, 12, 2)
-        #expect(d.kind == .test)
+        #expect(d.kind == .cindy)
         #expect(d.durationSeconds == 1200)
         #expect(d.rounds == 0)
     }
 
-    @Test func cindyDayUsesPhaseMinutes() {
+    @Test func phase2CindyIsAlsoTwentyMinutes() {
         let d = draft(2026, 12, 21)
         #expect(d.kind == .cindy)
-        #expect(d.durationSeconds == 960)
+        #expect(d.durationSeconds == 1200)
     }
 
     @Test func treadmillDayPrefillsAllIntervals() {
@@ -34,9 +34,9 @@ struct WorkoutDraftTests {
         #expect(d.durationSeconds == 1800)
     }
 
-    @Test func beforePlanDefaultsToPhase1Cindy() {
+    @Test func beforePlanDefaultsToCindy() {
         let d = draft(2026, 11, 30)
         #expect(d.kind == .cindy)
-        #expect(d.durationSeconds == 720)
+        #expect(d.durationSeconds == 1200)
     }
 }

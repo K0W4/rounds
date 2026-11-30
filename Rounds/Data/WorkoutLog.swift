@@ -13,7 +13,6 @@ final class WorkoutLog {
     var notes: String?
 
     var kind: WorkoutKind { WorkoutKind(rawValue: kindRaw) ?? .cindy }
-    var isTest: Bool { kind == .test }
 
     init(_ draft: WorkoutDraft) {
         date = draft.date

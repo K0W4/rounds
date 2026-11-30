@@ -50,9 +50,9 @@ struct TodayView: View {
     @ViewBuilder
     private func actions(for workout: DayWorkout) -> some View {
         switch workout.kind {
-        case .cindy, .test:
+        case .cindy:
             startButton("Começar AMRAP") {
-                .amrap(kind: workout.kind, minutes: workout.amrapMinutes ?? 0, startDate: .now)
+                .amrap(kind: .cindy, minutes: workout.amrapMinutes ?? 0, startDate: .now)
             }
         case .optional:
             startButton("Começar Cindy livre") {
@@ -125,7 +125,7 @@ private struct WarmUpChecklist: View {
 }
 
 #Preview("01/12 · Esteira F1") { TodayView(date: TrainingPlan.date(2026, 12, 1)) }
-#Preview("02/12 · Teste inicial") { TodayView(date: TrainingPlan.date(2026, 12, 2)) }
+#Preview("02/12 · Primeiro Cindy") { TodayView(date: TrainingPlan.date(2026, 12, 2)) }
 #Preview("05/12 · Opcional") { TodayView(date: TrainingPlan.date(2026, 12, 5)) }
 #Preview("06/12 · Descanso") { TodayView(date: TrainingPlan.date(2026, 12, 6)) }
 #Preview("21/12 · Cindy F2") { TodayView(date: TrainingPlan.date(2026, 12, 21)) }

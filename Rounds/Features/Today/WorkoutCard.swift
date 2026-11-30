@@ -37,7 +37,6 @@ struct WorkoutCard: View {
     private var title: String {
         switch workout.kind {
         case .cindy: "Cindy · AMRAP \(amrap) min"
-        case .test: "\(workout.testTitle ?? "Teste") · Cindy \(TrainingPlan.testAMRAPMinutes) min"
         case .treadmillCore: "Esteira + core"
         case .optional: "Opcional"
         case .rest: "Descanso"
@@ -46,7 +45,6 @@ struct WorkoutCard: View {
 
     private var subtitle: String? {
         switch workout.kind {
-        case .test: "Anote rounds completos + reps extras. Adapte só o que ainda não sair inteiro."
         case .optional: "Cindy livre (AMRAP \(amrap) min) ou caminhada de 30–40 min."
         case .rest: "Caminhada leve se quiser."
         case .cindy, .treadmillCore: nil
@@ -57,8 +55,6 @@ struct WorkoutCard: View {
         switch workout.kind {
         case .cindy, .optional:
             return workout.content.cindyMovements
-        case .test:
-            return TrainingPlan.content(for: Phase.cindy).cindyMovements
         case .treadmillCore:
             let spec = workout.content.intervals
             var lines: [String] = []

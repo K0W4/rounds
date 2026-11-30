@@ -6,7 +6,7 @@ import Observation
 @Observable @MainActor
 final class TimerSession: Identifiable {
     nonisolated let id = UUID()
-    /// What gets logged: `.cindy`, `.test` or `.treadmillCore`.
+    /// What gets logged: `.cindy` or `.treadmillCore`.
     let kind: WorkoutKind
     let clock: TimerClock
     private(set) var rounds = 0
