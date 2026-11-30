@@ -8,7 +8,7 @@ struct TimerScreen: View {
     @State private var summary: WorkoutDraft?
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 0.25)) { context in
+        TimelineView(.periodic(from: session.clock.startDate, by: 0.25)) { context in
             let state = session.clock.state(at: session.stoppedAt ?? context.date)
             content(for: state)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -45,6 +45,8 @@ struct TimerScreen: View {
             Spacer()
             if summary == nil {
                 Button("Parar", role: .destructive) { askingStop = true }
+            } else {
+                Button("Ver resumo", action: showSummary) // escape hatch if the sheet was dropped
             }
         }
         .padding(.horizontal)
@@ -56,6 +58,8 @@ struct TimerScreen: View {
         case .countdown(let secondsLeft):
             Text("\(secondsLeft)")
                 .font(.system(size: 180, weight: .black, design: .rounded))
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
                 .foregroundStyle(.orange)
                 .contentTransition(.numericText(countsDown: true))
         case .running(let blockIndex, let blockRemaining, let totalRemaining):
@@ -68,6 +72,8 @@ struct TimerScreen: View {
             VStack(spacing: 24) {
                 Text("Fim!")
                     .font(.system(size: 96, weight: .black, design: .rounded))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                     .foregroundStyle(.orange)
                 Button("Ver resumo", action: showSummary)
                     .buttonStyle(.borderedProminent)
@@ -81,6 +87,8 @@ struct TimerScreen: View {
         VStack(spacing: 16) {
             Text(clockText(remaining))
                 .font(.system(size: 96, weight: .bold, design: .rounded).monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
             Button(action: session.addRound) {
                 VStack(spacing: 8) {
                     Text("\(session.rounds)")
@@ -113,9 +121,13 @@ struct TimerScreen: View {
         return VStack(spacing: 24) {
             Text(block.kind.label)
                 .font(.system(size: 56, weight: .black, design: .rounded))
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
                 .foregroundStyle(color(for: block.kind))
             Text(clockText(blockRemaining))
                 .font(.system(size: 120, weight: .bold, design: .rounded).monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
             Text(round == 0 ? "\(total) intervalos a seguir" : "Round \(round)/\(total)")
                 .font(.title2.bold())
             Text("Total restante \(clockText(totalRemaining))")
