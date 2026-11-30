@@ -79,7 +79,7 @@ struct PlanCalendarTests {
     }
 
     @Test func afterThePlanRepeatsPhase3() throws {
-        let w = try #require(workout(2027, 2, 8))
+        let w = try #require(workout(2027, 2, 10))
         #expect(w.kind == .cindy)
         #expect(w.phase == .cindy)
         #expect(w.week == 11)
