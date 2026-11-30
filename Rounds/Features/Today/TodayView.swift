@@ -3,6 +3,7 @@ import SwiftUI
 struct TodayView: View {
     /// Injected so previews (and later tests) can render any day of the plan.
     let date: Date
+    @State private var manualDraft: WorkoutDraft?
 
     var body: some View {
         NavigationStack {
@@ -23,6 +24,14 @@ struct TodayView: View {
                 }
             }
             .navigationTitle("Hoje")
+            .toolbar {
+                Button("Registrar manualmente", systemImage: "square.and.pencil") {
+                    manualDraft = .manual(for: PlanCalendar.workout(on: date), on: date)
+                }
+            }
+            .sheet(item: $manualDraft) { draft in
+                WorkoutLogForm(title: "Registrar treino", draft: draft) { manualDraft = nil }
+            }
         }
     }
 

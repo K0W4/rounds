@@ -10,8 +10,7 @@ struct RootView: View {
                 }
             }
             Tab("Histórico", systemImage: "chart.line.uptrend.xyaxis") {
-                ContentUnavailableView("Em breve", systemImage: "chart.line.uptrend.xyaxis",
-                                       description: Text("O histórico chega no M4."))
+                HistoryView()
             }
             Tab("Peso", systemImage: "scalemass") {
                 ContentUnavailableView("Em breve", systemImage: "scalemass",
@@ -24,4 +23,5 @@ struct RootView: View {
 
 #Preview {
     RootView()
+        .modelContainer(for: WorkoutLog.self, inMemory: true)
 }

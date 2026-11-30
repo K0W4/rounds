@@ -1,0 +1,82 @@
+import SwiftData
+import SwiftUI
+
+/// Summary sheet at the end of a timer, and manual entry from Hoje.
+struct WorkoutLogForm: View {
+    let title: String
+    /// Timer summaries ask before throwing a finished workout away; manual entry just cancels.
+    let confirmsDiscard: Bool
+    let onFinish: () -> Void
+
+    @State private var draft: WorkoutDraft
+    @State private var askingDiscard = false
+    @Environment(\.modelContext) private var modelContext
+
+    init(title: String, draft: WorkoutDraft, confirmsDiscard: Bool = false, onFinish: @escaping () -> Void) {
+        self.title = title
+        self.confirmsDiscard = confirmsDiscard
+        self.onFinish = onFinish
+        _draft = State(initialValue: draft)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Picker("Treino", selection: $draft.kind) {
+                        ForEach(WorkoutKind.loggable, id: \.self) { Text($0.logTitle).tag($0) }
+                    }
+                    DatePicker("Data", selection: $draft.date, in: ...Date.now, displayedComponents: .date)
+                    Stepper("Duração: \(minutes.wrappedValue) min", value: minutes, in: 1...120)
+                }
+                if draft.kind.isAMRAP {
+                    Section("Resultado") {
+                        Stepper("Rounds: \(draft.rounds)", value: $draft.rounds, in: 0...99)
+                        Stepper("Reps extras: \(draft.extraReps)", value: $draft.extraReps, in: 0...29)
+                    }
+                }
+                if draft.kind == .treadmillCore {
+                    Section("Resultado") {
+                        Stepper("Intervalos: \(draft.intervalsCompleted)", value: $draft.intervalsCompleted, in: 0...20)
+                    }
+                }
+                Section("Notas") {
+                    TextField("Opcional", text: $draft.notes, axis: .vertical)
+                }
+            }
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(confirmsDiscard ? "Descartar" : "Cancelar") {
+                        if confirmsDiscard { askingDiscard = true } else { onFinish() }
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Salvar") {
+                        modelContext.insert(WorkoutLog(draft))
+                        try? modelContext.save()
+                        onFinish()
+                    }
+                }
+            }
+            .confirmationDialog("Descartar este treino?", isPresented: $askingDiscard, titleVisibility: .visible) {
+                Button("Descartar", role: .destructive, action: onFinish)
+            }
+        }
+        .interactiveDismissDisabled(confirmsDiscard)
+    }
+
+    /// Edits whole minutes; untouched timer durations keep their exact seconds.
+    private var minutes: Binding<Int> {
+        Binding(get: { max(1, draft.durationSeconds / 60) },
+                set: { draft.durationSeconds = $0 * 60 })
+    }
+}
+
+#Preview {
+    WorkoutLogForm(title: "Resumo",
+                   draft: WorkoutDraft(date: .now, kind: .cindy, durationSeconds: 720, rounds: 7, extraReps: 12),
+                   confirmsDiscard: true) {}
+        .modelContainer(for: WorkoutLog.self, inMemory: true)
+}
