@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct TimerScreen: View {
     @Bindable var session: TimerSession
@@ -25,8 +26,16 @@ struct TimerScreen: View {
         .sheet(item: $summary) { draft in
             WorkoutLogForm(title: "Resumo", draft: draft, confirmsDiscard: true) { dismiss() }
         }
-        .onAppear { CuePlayer.shared.activate() }
-        .onDisappear { CuePlayer.shared.deactivate() }
+        .onAppear {
+            UIApplication.shared.isIdleTimerDisabled = true
+            CuePlayer.shared.activate()
+        }
+        .onDisappear {
+            UIApplication.shared.isIdleTimerDisabled = false
+            CuePlayer.shared.deactivate()
+            NotificationScheduler.cancelTimerEnd() // stopped early or closed: no stale "Tempo!"
+        }
+        .task { await NotificationScheduler.scheduleTimerEnd(at: session.clock.endDate) }
     }
 
     private var topBar: some View {
@@ -160,6 +169,7 @@ struct TimerScreen: View {
     private func stop() {
         guard summary == nil else { return }
         let now = Date.now
+        NotificationScheduler.cancelTimerEnd()
         if case .countdown = session.clock.state(at: now) {
             dismiss() // nothing done yet: no summary
             return
