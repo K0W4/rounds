@@ -65,7 +65,11 @@ struct TodayView: View {
             }
             .buttonStyle(.bordered)
             .controlSize(.large)
-        case .treadmillCore, .rest:
+        case .treadmillCore:
+            startButton("Começar intervalos") {
+                TimerSession(kind: .treadmillCore, blocks: workout.content.intervals.blocks, startDate: .now)
+            }
+        case .rest:
             EmptyView()
         }
     }

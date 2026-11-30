@@ -97,10 +97,32 @@ struct TimerScreen: View {
         }
     }
 
-    /// Filled in Task 5.
     private func intervalView(blockIndex: Int, blockRemaining: TimeInterval, totalRemaining: TimeInterval) -> some View {
-        Text(clockText(totalRemaining))
-            .font(.system(size: 96, weight: .bold, design: .rounded).monospacedDigit())
+        let block = session.clock.blocks[blockIndex]
+        let round = session.clock.round(atBlock: blockIndex)
+        let total = session.clock.totalRounds
+        return VStack(spacing: 24) {
+            Text(block.kind.label)
+                .font(.system(size: 56, weight: .black, design: .rounded))
+                .foregroundStyle(color(for: block.kind))
+            Text(clockText(blockRemaining))
+                .font(.system(size: 120, weight: .bold, design: .rounded).monospacedDigit())
+            Text(round == 0 ? "\(total) intervalos a seguir" : "Round \(round)/\(total)")
+                .font(.title2.bold())
+            Text("Total restante \(clockText(totalRemaining))")
+                .font(.title3)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(color(for: block.kind).opacity(0.15), in: .rect(cornerRadius: 32))
+    }
+
+    private func color(for kind: BlockKind) -> Color {
+        switch kind {
+        case .fast, .amrap: .orange
+        case .walk: .green
+        case .warmup: .blue
+        }
     }
 
     private func clockText(_ seconds: TimeInterval) -> String {
@@ -149,5 +171,12 @@ struct TimerScreen: View {
 
 #Preview("AMRAP") {
     TimerScreen(session: .amrap(kind: .cindy, minutes: 12, startDate: .now))
+        .modelContainer(for: WorkoutLog.self, inMemory: true)
+}
+
+#Preview("Intervalos F1") {
+    TimerScreen(session: TimerSession(kind: .treadmillCore,
+                                      blocks: TrainingPlan.content(for: .base).intervals.blocks,
+                                      startDate: .now.addingTimeInterval(-300)))
         .modelContainer(for: WorkoutLog.self, inMemory: true)
 }
