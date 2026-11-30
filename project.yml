@@ -25,8 +25,20 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: Rounds
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+  RoundsTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [RoundsTests]
+    dependencies:
+      - target: Rounds
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
   Rounds:
     build:
       targets:
         Rounds: all
+    test:
+      targets:
+        - RoundsTests
