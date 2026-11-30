@@ -1,0 +1,71 @@
+import SwiftUI
+
+struct TodayView: View {
+    /// Injected so previews (and later tests) can render any day of the plan.
+    let date: Date
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                if let workout = PlanCalendar.workout(on: date) {
+                    VStack(alignment: .leading, spacing: 20) {
+                        header(for: workout)
+                        WorkoutCard(workout: workout)
+                        if workout.kind != .rest {
+                            WarmUpChecklist()
+                        }
+                    }
+                    .padding()
+                } else {
+                    ContentUnavailableView("O plano começa em 01/12",
+                                           systemImage: "calendar",
+                                           description: Text("Primeiro treino: esteira + core."))
+                }
+            }
+            .navigationTitle("Hoje")
+        }
+    }
+
+    private func header(for workout: DayWorkout) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "pt_BR"))))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            Text("Fase \(workout.phase.rawValue) · \(workout.phase.title)")
+                .font(.headline)
+            Text(workout.isPostPlan
+                 ? "Pós-plano · repetindo a Fase 3"
+                 : "Semana \(workout.week) de \(TrainingPlan.totalWeeks)")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+
+private struct WarmUpChecklist: View {
+    @State private var done: Set<String> = []
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Aquecimento · 5 min")
+                .font(.headline)
+            ForEach(TrainingPlan.warmUp, id: \.self) { item in
+                Button {
+                    if done.contains(item) { done.remove(item) } else { done.insert(item) }
+                } label: {
+                    Label(item, systemImage: done.contains(item) ? "checkmark.circle.fill" : "circle")
+                        .foregroundStyle(done.contains(item) ? .secondary : .primary)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+}
+
+#Preview("01/12 · Esteira F1") { TodayView(date: TrainingPlan.date(2026, 12, 1)) }
+#Preview("02/12 · Teste inicial") { TodayView(date: TrainingPlan.date(2026, 12, 2)) }
+#Preview("05/12 · Opcional") { TodayView(date: TrainingPlan.date(2026, 12, 5)) }
+#Preview("06/12 · Descanso") { TodayView(date: TrainingPlan.date(2026, 12, 6)) }
+#Preview("21/12 · Cindy F2") { TodayView(date: TrainingPlan.date(2026, 12, 21)) }
+#Preview("10/02 · Pós-plano") { TodayView(date: TrainingPlan.date(2027, 2, 10)) }
+#Preview("30/11 · Antes do plano") { TodayView(date: TrainingPlan.date(2026, 11, 30)) }

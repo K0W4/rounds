@@ -4,7 +4,10 @@ struct RootView: View {
     var body: some View {
         TabView {
             Tab("Hoje", systemImage: "figure.strengthtraining.functional") {
-                ContentUnavailableView("Em breve", systemImage: "calendar")
+                // Re-renders every minute so the day flips at midnight while the app is open.
+                TimelineView(.everyMinute) { context in
+                    TodayView(date: context.date)
+                }
             }
             Tab("Histórico", systemImage: "chart.line.uptrend.xyaxis") {
                 ContentUnavailableView("Em breve", systemImage: "chart.line.uptrend.xyaxis",
