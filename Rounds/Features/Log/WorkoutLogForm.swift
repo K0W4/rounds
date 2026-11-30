@@ -10,6 +10,8 @@ struct WorkoutLogForm: View {
 
     @State private var draft: WorkoutDraft
     @State private var askingDiscard = false
+    @State private var saveFailed = false
+    @State private var isSaving = false
     @Environment(\.modelContext) private var modelContext
 
     init(title: String, draft: WorkoutDraft, confirmsDiscard: Bool = false, onFinish: @escaping () -> Void) {
@@ -54,11 +56,25 @@ struct WorkoutLogForm: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Salvar") {
-                        modelContext.insert(WorkoutLog(draft))
-                        try? modelContext.save()
-                        onFinish()
+                        isSaving = true
+                        let log = WorkoutLog(draft)
+                        modelContext.insert(log)
+                        do {
+                            try modelContext.save()
+                            onFinish()
+                        } catch {
+                            modelContext.delete(log) // so a retry doesn't insert a duplicate
+                            saveFailed = true
+                            isSaving = false
+                        }
                     }
+                    .disabled(isSaving)
                 }
+            }
+            .alert("Não foi possível salvar", isPresented: $saveFailed) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("Tente de novo.")
             }
             .confirmationDialog("Descartar este treino?", isPresented: $askingDiscard, titleVisibility: .visible) {
                 Button("Descartar", role: .destructive, action: onFinish)
