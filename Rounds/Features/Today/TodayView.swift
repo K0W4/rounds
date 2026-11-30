@@ -4,6 +4,7 @@ struct TodayView: View {
     /// Injected so previews (and later tests) can render any day of the plan.
     let date: Date
     @State private var manualDraft: WorkoutDraft?
+    @State private var session: TimerSession?
 
     var body: some View {
         NavigationStack {
@@ -12,6 +13,7 @@ struct TodayView: View {
                     VStack(alignment: .leading, spacing: 20) {
                         header(for: workout)
                         WorkoutCard(workout: workout)
+                        actions(for: workout)
                         if workout.kind != .rest {
                             WarmUpChecklist().id(workout.day)
                         }
@@ -32,6 +34,7 @@ struct TodayView: View {
             .sheet(item: $manualDraft) { draft in
                 WorkoutLogForm(title: "Registrar treino", draft: draft) { manualDraft = nil }
             }
+            .fullScreenCover(item: $session) { TimerScreen(session: $0) }
         }
     }
 
@@ -42,6 +45,39 @@ struct TodayView: View {
         style.calendar = TrainingPlan.calendar
         let text = day.formatted(style)
         return text.prefix(1).uppercased() + text.dropFirst() // first letter only: "Terça-feira, 1 de dezembro"
+    }
+
+    @ViewBuilder
+    private func actions(for workout: DayWorkout) -> some View {
+        switch workout.kind {
+        case .cindy, .test:
+            startButton("Começar AMRAP") {
+                .amrap(kind: workout.kind, minutes: workout.amrapMinutes ?? 0, startDate: .now)
+            }
+        case .optional:
+            startButton("Começar Cindy livre") {
+                .amrap(kind: .cindy, minutes: workout.amrapMinutes ?? 0, startDate: .now)
+            }
+            Button {
+                manualDraft = .manual(for: workout, on: date)
+            } label: {
+                Label("Registrar caminhada", systemImage: "figure.walk").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
+        case .treadmillCore, .rest:
+            EmptyView()
+        }
+    }
+
+    private func startButton(_ title: String, makeSession: @escaping @MainActor () -> TimerSession) -> some View {
+        Button {
+            session = makeSession()
+        } label: {
+            Label(title, systemImage: "play.fill").frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.borderedProminent)
+        .controlSize(.large)
     }
 
     private func header(for workout: DayWorkout) -> some View {

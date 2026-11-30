@@ -1,0 +1,139 @@
+import SwiftUI
+
+struct TimerScreen: View {
+    @Bindable var session: TimerSession
+    @Environment(\.dismiss) private var dismiss
+    @State private var askingStop = false
+    @State private var summary: WorkoutDraft?
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 0.25)) { context in
+            let state = session.clock.state(at: session.stoppedAt ?? context.date)
+            content(for: state)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding()
+                .onChange(of: state.cueKey, initial: true) { _, key in cue(key) }
+                .sensoryFeedback(trigger: state.cueKey) { _, key in haptic(key) }
+        }
+        .safeAreaInset(edge: .top) { topBar }
+        .background(.black)
+        .preferredColorScheme(.dark)
+        .sensoryFeedback(.increase, trigger: session.rounds)
+        .confirmationDialog("Parar o treino?", isPresented: $askingStop, titleVisibility: .visible) {
+            Button("Parar e revisar", role: .destructive, action: stop)
+        }
+        .sheet(item: $summary) { draft in
+            WorkoutLogForm(title: "Resumo", draft: draft, confirmsDiscard: true) { dismiss() }
+        }
+        .onAppear { CuePlayer.shared.activate() }
+        .onDisappear { CuePlayer.shared.deactivate() }
+    }
+
+    private var topBar: some View {
+        HStack {
+            Text(session.kind.isAMRAP ? session.kind.logTitle : "Intervalos")
+                .font(.headline)
+            Spacer()
+            if summary == nil {
+                Button("Parar", role: .destructive) { askingStop = true }
+            }
+        }
+        .padding(.horizontal)
+    }
+
+    @ViewBuilder
+    private func content(for state: TimerState) -> some View {
+        switch state {
+        case .countdown(let secondsLeft):
+            Text("\(secondsLeft)")
+                .font(.system(size: 180, weight: .black, design: .rounded))
+                .foregroundStyle(.orange)
+                .contentTransition(.numericText(countsDown: true))
+        case .running(let blockIndex, let blockRemaining, let totalRemaining):
+            if session.kind.isAMRAP {
+                amrapView(remaining: totalRemaining)
+            } else {
+                intervalView(blockIndex: blockIndex, blockRemaining: blockRemaining, totalRemaining: totalRemaining)
+            }
+        case .finished:
+            Text("Fim!")
+                .font(.system(size: 96, weight: .black, design: .rounded))
+                .foregroundStyle(.orange)
+        }
+    }
+
+    private func amrapView(remaining: TimeInterval) -> some View {
+        VStack(spacing: 16) {
+            Text(clockText(remaining))
+                .font(.system(size: 96, weight: .bold, design: .rounded).monospacedDigit())
+            Button(action: session.addRound) {
+                VStack(spacing: 8) {
+                    Text("\(session.rounds)")
+                        .font(.system(size: 120, weight: .black, design: .rounded))
+                        .contentTransition(.numericText())
+                    Text("+1 round").font(.title.bold())
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .foregroundStyle(.black)
+                .background(.orange, in: .rect(cornerRadius: 32))
+            }
+            .accessibilityLabel("Mais um round")
+            .accessibilityValue("\(session.rounds) rounds")
+            HStack {
+                Button("Desfazer", systemImage: "arrow.uturn.backward", action: session.undoRound)
+                    .disabled(session.rounds == 0)
+                Spacer()
+                Stepper(value: $session.extraReps, in: 0...29) {
+                    Text("Reps extras: \(session.extraReps)")
+                }
+                .fixedSize()
+            }
+        }
+    }
+
+    /// Filled in Task 5.
+    private func intervalView(blockIndex: Int, blockRemaining: TimeInterval, totalRemaining: TimeInterval) -> some View {
+        Text(clockText(totalRemaining))
+            .font(.system(size: 96, weight: .bold, design: .rounded).monospacedDigit())
+    }
+
+    private func clockText(_ seconds: TimeInterval) -> String {
+        Duration.seconds(seconds.rounded(.up)).formatted(.time(pattern: .minuteSecond))
+    }
+
+    private func cue(_ key: Int) {
+        switch key {
+        case ..<0:
+            CuePlayer.shared.play(.tick)
+        case Int.max:
+            CuePlayer.shared.play(.end)
+            if summary == nil { summary = session.draft(at: session.clock.endDate) }
+        default:
+            CuePlayer.shared.play(.go)
+        }
+    }
+
+    private func haptic(_ key: Int) -> SensoryFeedback? {
+        switch key {
+        case ..<0: .impact(weight: .light)
+        case Int.max: .success
+        default: .impact(weight: .heavy)
+        }
+    }
+
+    private func stop() {
+        guard summary == nil else { return }
+        let now = Date.now
+        if case .countdown = session.clock.state(at: now) {
+            dismiss() // nothing done yet: no summary
+            return
+        }
+        session.stop(at: now)
+        summary = session.draft(at: now)
+    }
+}
+
+#Preview("AMRAP") {
+    TimerScreen(session: .amrap(kind: .cindy, minutes: 12, startDate: .now))
+        .modelContainer(for: WorkoutLog.self, inMemory: true)
+}
