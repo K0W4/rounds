@@ -42,7 +42,7 @@ final class CuePlayer {
     }
 
     func play(_ cue: Cue) {
-        if !engine.isRunning { try? engine.start() } // restarts after interruptions (calls, Siri)
+        if !engine.isRunning { activate() } // restarts after interruptions (calls, Siri)
         let frameCount = AVAudioFrameCount(cue.duration * format.sampleRate)
         guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frameCount) else { return }
         buffer.frameLength = frameCount

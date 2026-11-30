@@ -56,9 +56,15 @@ struct TimerScreen: View {
                 intervalView(blockIndex: blockIndex, blockRemaining: blockRemaining, totalRemaining: totalRemaining)
             }
         case .finished:
-            Text("Fim!")
-                .font(.system(size: 96, weight: .black, design: .rounded))
-                .foregroundStyle(.orange)
+            VStack(spacing: 24) {
+                Text("Fim!")
+                    .font(.system(size: 96, weight: .black, design: .rounded))
+                    .foregroundStyle(.orange)
+                Button("Ver resumo", action: showSummary)
+                    .buttonStyle(.borderedProminent)
+                    .tint(.orange)
+                    .controlSize(.large)
+            }
         }
     }
 
@@ -107,6 +113,7 @@ struct TimerScreen: View {
             CuePlayer.shared.play(.tick)
         case Int.max:
             CuePlayer.shared.play(.end)
+            askingStop = false // a sheet can't present over the open stop dialog
             if summary == nil { summary = session.draft(at: session.clock.endDate) }
         default:
             CuePlayer.shared.play(.go)
@@ -119,6 +126,13 @@ struct TimerScreen: View {
         case Int.max: .success
         default: .impact(weight: .heavy)
         }
+    }
+
+    /// Fallback if the automatic summary presentation was dropped.
+    private func showSummary() {
+        let draft = summary ?? session.draft(at: session.clock.endDate)
+        summary = nil
+        Task { @MainActor in summary = draft }
     }
 
     private func stop() {
