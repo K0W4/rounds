@@ -12,7 +12,7 @@ struct TodayView: View {
                         header(for: workout)
                         WorkoutCard(workout: workout)
                         if workout.kind != .rest {
-                            WarmUpChecklist()
+                            WarmUpChecklist().id(workout.day)
                         }
                     }
                     .padding()
@@ -26,9 +26,18 @@ struct TodayView: View {
         }
     }
 
+    private func dateText(for day: Date) -> String {
+        var style = Date.FormatStyle(timeZone: TrainingPlan.calendar.timeZone)
+            .weekday(.wide).day().month(.wide)
+            .locale(Locale(identifier: "pt_BR"))
+        style.calendar = TrainingPlan.calendar
+        let text = day.formatted(style)
+        return text.prefix(1).uppercased() + text.dropFirst() // first letter only: "Terça-feira, 1 de dezembro"
+    }
+
     private func header(for workout: DayWorkout) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "pt_BR"))))
+            Text(dateText(for: workout.day))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             Text("Fase \(workout.phase.rawValue) · \(workout.phase.title)")
@@ -49,13 +58,17 @@ private struct WarmUpChecklist: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Aquecimento · 5 min")
                 .font(.headline)
+                .accessibilityAddTraits(.isHeader)
             ForEach(TrainingPlan.warmUp, id: \.self) { item in
                 Button {
                     if done.contains(item) { done.remove(item) } else { done.insert(item) }
                 } label: {
                     Label(item, systemImage: done.contains(item) ? "checkmark.circle.fill" : "circle")
                         .foregroundStyle(done.contains(item) ? .secondary : .primary)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(.rect)
                 }
+                .accessibilityAddTraits(done.contains(item) ? .isSelected : [])
                 .buttonStyle(.plain)
             }
         }

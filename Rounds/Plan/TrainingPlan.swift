@@ -12,6 +12,7 @@ enum Phase: Int, CaseIterable, Sendable {
     }
 }
 
+/// Raw values are persisted (SwiftData WorkoutLog in M2): never rename cases.
 enum WorkoutKind: String, Codable, Sendable {
     case cindy, treadmillCore, optional, rest, test
 }

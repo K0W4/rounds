@@ -85,4 +85,24 @@ struct PlanCalendarTests {
         #expect(w.week == 11)
         #expect(w.isPostPlan)
     }
+
+    @Test func lastPlanDayIsSundayOfWeek10() throws {
+        let w = try #require(workout(2027, 2, 7))
+        #expect(w.kind == .rest)
+        #expect(w.week == 10)
+        #expect(!w.isPostPlan)
+    }
+
+    @Test func firstPostPlanDayIsWeek11() throws {
+        let w = try #require(workout(2027, 2, 8))
+        #expect(w.kind == .cindy)
+        #expect(w.week == 11)
+        #expect(w.isPostPlan)
+    }
+
+    @Test func thursdayIsTreadmill() throws {
+        let w = try #require(workout(2026, 12, 3))
+        #expect(w.kind == .treadmillCore)
+        #expect(w.phase == .base)
+    }
 }

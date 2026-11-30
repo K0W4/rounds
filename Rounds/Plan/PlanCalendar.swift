@@ -26,17 +26,18 @@ struct DayWorkout: Equatable, Sendable {
 
 enum PlanCalendar {
     /// The plan's workout for `date`, or `nil` before the plan starts. Pure: no clock, no storage.
-    static func workout(on date: Date, calendar: Calendar = TrainingPlan.calendar) -> DayWorkout? {
+    static func workout(on date: Date) -> DayWorkout? {
+        let calendar = TrainingPlan.calendar
         let day = calendar.startOfDay(for: date)
         guard day >= TrainingPlan.startDate else { return nil }
         let daysSinceFirstMonday = calendar.dateComponents([.day], from: TrainingPlan.firstWeekMonday, to: day).day!
         let week = daysSinceFirstMonday / 7 + 1
-        return DayWorkout(day: day, week: week, phase: TrainingPlan.phase(forWeek: week), kind: kind(for: day, calendar: calendar))
+        return DayWorkout(day: day, week: week, phase: TrainingPlan.phase(forWeek: week), kind: kind(for: day))
     }
 
-    private static func kind(for day: Date, calendar: Calendar) -> WorkoutKind {
+    private static func kind(for day: Date) -> WorkoutKind {
         if day == TrainingPlan.initialTestDate || day == TrainingPlan.finalTestDate { return .test }
-        switch calendar.component(.weekday, from: day) { // 1 = Sunday ... 7 = Saturday
+        switch TrainingPlan.calendar.component(.weekday, from: day) { // 1 = Sunday ... 7 = Saturday
         case 2, 4, 6: return .cindy
         case 3, 5: return .treadmillCore
         case 7: return .optional
