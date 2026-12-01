@@ -7,18 +7,21 @@ struct TodayView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
+            Group {
                 if let workout = PlanCalendar.workout(on: date) {
-                    VStack(alignment: .leading, spacing: 20) {
-                        header(for: workout)
-                        WorkoutCard(workout: workout)
-                        actions(for: workout)
-                        if workout.kind != .rest {
-                            WarmUpChecklist().id(workout.day)
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 20) {
+                            header(for: workout)
+                            WorkoutCard(workout: workout)
+                            actions(for: workout)
+                            if workout.kind != .rest {
+                                WarmUpChecklist().id(workout.day)
+                            }
                         }
+                        .padding()
                     }
-                    .padding()
                 } else {
+                    // Outside the ScrollView so it fills the screen and centers (HIG empty state).
                     ContentUnavailableView("O plano começa em 01/12",
                                            systemImage: "calendar",
                                            description: Text("Primeiro treino: esteira + core."))
