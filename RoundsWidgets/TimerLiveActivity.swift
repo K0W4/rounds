@@ -42,12 +42,22 @@ struct TimerActivityView: View {
 
     var body: some View {
         if family == .small {
-            // Apple Watch Smart Stack.
-            VStack(spacing: 4) {
-                RemainingText(context: context).font(.title3.bold().monospacedDigit())
-                if context.attributes.isAMRAP { Text("\(context.state.rounds) rounds") }
+            // Apple Watch Smart Stack: fixed short height, so one line of info + one button.
+            VStack(spacing: 6) {
+                HStack(alignment: .firstTextBaseline) {
+                    RemainingText(context: context)
+                        .font(.headline.monospacedDigit())
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if context.attributes.isAMRAP {
+                        Text("\(context.state.rounds)")
+                            .font(.title3.bold())
+                            .foregroundStyle(.orange)
+                    }
+                }
                 AddRoundButton(context: context)
+                    .frame(maxWidth: .infinity)
             }
+            .padding(.horizontal, 8)
         } else {
             HStack {
                 VStack(alignment: .leading) {
@@ -83,11 +93,14 @@ struct RemainingText: View {
 /// "+1 round" for running AMRAPs; nothing for intervals or a stopped timer.
 struct AddRoundButton: View {
     let context: ActivityViewContext<TimerActivityAttributes>
+    @Environment(\.activityFamily) private var family
 
     var body: some View {
         if context.attributes.isAMRAP && !context.state.isStopped {
             Button(intent: AddRoundIntent()) {
-                Label("Round", systemImage: "plus").font(.headline)
+                Label("Round", systemImage: "plus")
+                    .font(.headline)
+                    .frame(maxWidth: family == .small ? .infinity : nil)
             }
             .buttonStyle(.borderedProminent)
             .tint(.orange)
