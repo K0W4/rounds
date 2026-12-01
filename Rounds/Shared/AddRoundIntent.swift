@@ -17,8 +17,17 @@ struct AddRoundIntent: LiveActivityIntent {
 
 @MainActor
 enum RoundCounter {
+    /// A Watch tap can deliver the intent twice; a real round never takes under a second.
+    static let minimumGap: TimeInterval = 1
     static var handler: (() -> Void)?
-    static func add() {
+    private static var lastAdd: Date?
+
+    static func add(now: Date = .now) {
+        if let lastAdd, now.timeIntervalSince(lastAdd) < minimumGap {
+            roundsLog.notice("RoundCounter.add ignored duplicate")
+            return
+        }
+        lastAdd = now
         roundsLog.notice("RoundCounter.add handler=\(handler != nil, privacy: .public)")
         handler?()
     }
