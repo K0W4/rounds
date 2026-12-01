@@ -3,6 +3,8 @@ import UIKit
 
 struct TimerScreen: View {
     @Bindable var session: TimerSession
+    /// All changes go through the store: it persists them and mirrors them to the Live Activity.
+    private let store = TimerStore.shared
     @Environment(\.dismiss) private var dismiss
     @State private var askingStop = false
     @State private var summary: WorkoutDraft?
@@ -89,7 +91,7 @@ struct TimerScreen: View {
                 .font(.system(size: 96, weight: .bold, design: .rounded).monospacedDigit())
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
-            Button(action: session.addRound) {
+            Button(action: store.addRound) {
                 VStack(spacing: 8) {
                     Text("\(session.rounds)")
                         .font(.system(size: 120, weight: .black, design: .rounded))
@@ -103,10 +105,10 @@ struct TimerScreen: View {
             .accessibilityLabel("Mais um round")
             .accessibilityValue("\(session.rounds) rounds")
             HStack {
-                Button("Desfazer", systemImage: "arrow.uturn.backward", action: session.undoRound)
+                Button("Desfazer", systemImage: "arrow.uturn.backward", action: store.undoRound)
                     .disabled(session.rounds == 0)
                 Spacer()
-                Stepper(value: $session.extraReps, in: 0...29) {
+                Stepper(value: Binding(get: { session.extraReps }, set: store.setExtraReps), in: 0...29) {
                     Text("Reps extras: \(session.extraReps)")
                 }
                 .fixedSize()
@@ -186,7 +188,7 @@ struct TimerScreen: View {
             dismiss() // nothing done yet: no summary
             return
         }
-        session.stop(at: now)
+        store.stop(at: now)
         summary = session.draft(at: now)
     }
 }
