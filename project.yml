@@ -4,6 +4,7 @@ options:
   developmentLanguage: pt-BR
   deploymentTarget:
     iOS: "27.0"
+    watchOS: "27.0"
   createIntermediateGroups: true
   # Marks the project as upgraded for this Xcode (silences "Update to recommended settings").
   xcodeVersion: "27.0"
@@ -32,6 +33,8 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_NSSupportsLiveActivities: YES
+        INFOPLIST_KEY_NSHealthShareUsageDescription: "O Rounds lê batimentos e calorias do treino no Apple Watch."
+        INFOPLIST_KEY_NSHealthUpdateUsageDescription: "O Rounds salva seus treinos no app Saúde."
     # iCloud sync: SwiftData mirrors the store to this CloudKit container automatically.
     entitlements:
       path: Rounds/Rounds.entitlements
@@ -39,12 +42,16 @@ targets:
         com.apple.developer.icloud-container-identifiers: [iCloud.com.k0w4.Rounds]
         com.apple.developer.icloud-services: [CloudKit]
         aps-environment: development
+        # startWatchApp (opens the Watch app when a timer starts) needs HealthKit.
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
     info:
       path: Rounds/Info.plist
       properties:
         UIBackgroundModes: [remote-notification]
     dependencies:
       - target: RoundsWidgets
+      - target: RoundsWatch
   RoundsWidgets:
     type: app-extension
     platform: iOS
@@ -61,6 +68,38 @@ targets:
       properties:
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  RoundsWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - RoundsWatch
+      - Rounds/Plan
+      - Rounds/Data/WorkoutDraft.swift
+      - Rounds/Timer/TimerClock.swift
+      - Rounds/Timer/TimerSnapshot.swift
+      - Rounds/Sync
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.k0w4.Rounds.watchkitapp
+        TARGETED_DEVICE_FAMILY: "4"
+        GENERATE_INFOPLIST_FILE: YES
+        SKIP_INSTALL: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_CFBundleDisplayName: Rounds
+        INFOPLIST_KEY_WKCompanionAppBundleIdentifier: com.k0w4.Rounds
+        INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp: NO
+        INFOPLIST_KEY_NSHealthShareUsageDescription: "O Rounds lê batimentos e calorias durante o treino."
+        INFOPLIST_KEY_NSHealthUpdateUsageDescription: "O Rounds salva seus treinos no app Saúde."
+    entitlements:
+      path: RoundsWatch/RoundsWatch.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
+    info:
+      path: RoundsWatch/Info.plist
+      properties:
+        # Keeps the workout (and the app on screen) running with the wrist down.
+        WKBackgroundModes: [workout-processing]
   RoundsTests:
     type: bundle.unit-test
     platform: iOS

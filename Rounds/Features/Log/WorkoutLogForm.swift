@@ -6,7 +6,7 @@ struct WorkoutLogForm: View {
     let title: String
     /// Timer summaries ask before throwing a finished workout away; manual entry just cancels.
     let confirmsDiscard: Bool
-    let onFinish: () -> Void
+    let onFinish: (_ saved: Bool) -> Void
 
     @State private var draft: WorkoutDraft
     @State private var askingDiscard = false
@@ -14,7 +14,7 @@ struct WorkoutLogForm: View {
     @State private var isSaving = false
     @Environment(\.modelContext) private var modelContext
 
-    init(title: String, draft: WorkoutDraft, confirmsDiscard: Bool = false, onFinish: @escaping () -> Void) {
+    init(title: String, draft: WorkoutDraft, confirmsDiscard: Bool = false, onFinish: @escaping (_ saved: Bool) -> Void) {
         self.title = title
         self.confirmsDiscard = confirmsDiscard
         self.onFinish = onFinish
@@ -50,7 +50,7 @@ struct WorkoutLogForm: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(confirmsDiscard ? "Descartar" : "Cancelar") {
-                        if confirmsDiscard { askingDiscard = true } else { onFinish() }
+                        if confirmsDiscard { askingDiscard = true } else { onFinish(false) }
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
@@ -60,7 +60,7 @@ struct WorkoutLogForm: View {
                         modelContext.insert(log)
                         do {
                             try modelContext.save()
-                            onFinish()
+                            onFinish(true)
                         } catch {
                             modelContext.delete(log) // so a retry doesn't insert a duplicate
                             saveFailed = true
@@ -76,7 +76,7 @@ struct WorkoutLogForm: View {
                 Text("Tente de novo.")
             }
             .confirmationDialog("Descartar este treino?", isPresented: $askingDiscard, titleVisibility: .visible) {
-                Button("Descartar", role: .destructive, action: onFinish)
+                Button("Descartar", role: .destructive) { onFinish(false) }
             }
         }
         .interactiveDismissDisabled(confirmsDiscard)
@@ -92,6 +92,6 @@ struct WorkoutLogForm: View {
 #Preview {
     WorkoutLogForm(title: "Resumo",
                    draft: WorkoutDraft(date: .now, kind: .cindy, durationSeconds: 720, rounds: 7),
-                   confirmsDiscard: true) {}
+                   confirmsDiscard: true) { _ in }
         .modelContainer(for: WorkoutLog.self, inMemory: true)
 }
