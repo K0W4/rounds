@@ -12,7 +12,7 @@ Rounds is a personal iPhone app that runs Kowa's 10-week bodyweight plan (01/12/
 
 ## Non-goals (MVP)
 - App Store / TestFlight distribution (installed from Xcode only).
-- Native watchOS app, HealthKit, EventKit/Calendar reading, home-screen widgets.
+- Reading weight from Health, EventKit/Calendar reading, home-screen widgets. (Native watchOS app and saving workouts to Health came in M6.)
 - Editing the plan inside the app, multiple plans, accounts, sync, backend.
 - English localization.
 - UI tests.
@@ -176,6 +176,13 @@ Rounds/
 - [ ] M6-4 Double tap (`.handGestureShortcut(.primaryAction)`) adds a round; screen stays on during the workout
 - [ ] M6-5 On-device check during a real Cindy
 
+**Decisions (Kowa, 30/11):**
+- The iPhone stays the source of truth (`TimerStore.shared`); the Watch sends `addRound`/`undoRound` over WatchConnectivity and shows the state the iPhone pushes back.
+- Only the iPhone starts a timer; starting it opens the Watch app (`HKHealthStore.startWatchApp`). The Watch can't stop the workout.
+- Screen on = an `HKWorkoutSession` on the Watch. The workout is saved to Health only when the iPhone summary is saved (discard = discard). Cindy → Functional Strength Training (rounds in metadata), treadmill intervals → indoor running.
+- Intervals on the Watch: block label, block time left, "Round x/y" (no round buttons). Wrist haptics at countdown, block changes, end and each round change.
+- Plan: `docs/superpowers/plans/2026-11-30-m6-watch-app.md`.
+
 **Exit:** during a Cindy, the Watch app stays open, "+ Round" (tap or double tap) and "Desfazer" update the iPhone counter, and both show the same rounds.
 
 ## Tracking
@@ -185,8 +192,8 @@ Milestone and task status is mirrored in the **Rounds Tracker** artifact: https:
 The plan starts 01/12/2026 and the first Cindy is 02/12; M2 landed on 30/11, so it can be done with the timer.
 
 ## Later ideas (out of MVP)
-- Native watchOS app (start timer on the wrist, haptics on wrist) — only if M3-1 shows the Smart Stack button isn't enough.
-- HealthKit: save sessions as workouts, read weight from Health.
+- Start a timer from the Watch (M6 only mirrors timers started on the iPhone).
+- HealthKit: read weight from Health (saving workouts landed in M6).
 - EventKit: read the "Treino" calendar instead of the hardcoded schedule.
 - Home-screen widget with today's workout.
 
@@ -196,3 +203,4 @@ The plan starts 01/12/2026 and the first Cindy is 02/12; M2 landed on 30/11, so 
 | Does the `LiveActivityIntent` button work in the Watch Smart Stack on Kowa's current watchOS? | M3-1 |
 | Rounds chart score: is `rounds + extraReps/30` readable, or show rounds and reps separately? | M4-2 |
 | Do Saturday "Caminhada" sessions need a duration field, or just "done"? | **Resolved (M2):** duration in minutes, default 30 |
+| Does the Watch app open by itself (`startWatchApp`) and stay on screen during a full Cindy? | M6-5 |
