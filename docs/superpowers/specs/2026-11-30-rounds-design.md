@@ -162,6 +162,13 @@ Rounds/
 
 **Exit:** the chart shows Kowa's real logged Cindy sessions (including the first one on 02/12) and at least one real weight entry with its delta card.
 
+### M5 — Polimento visual (HIG)
+- [ ] M5-1 Timer floating buttons (Parar / Ver resumo) with Liquid Glass (`.buttonStyle(.glass)`)
+- [ ] M5-2 Progress ring around the timer's time (Clock app style)
+- [ ] M5-3 Hoje card on a system fill (`.fill.tertiary`), orange only on title and buttons
+
+**Exit:** timer with progress ring and glass buttons; Hoje card on a system background; app checked with Reduce Motion and a large text size.
+
 ## Tracking
 Milestone and task status is mirrored in the **Rounds Tracker** artifact: https://claude.ai/artifact/Kc2stJsYtZN9Yv2ygFujkH (private; data in collections `milestones` and `tasks`, doc id = task code, `status` ∈ `todo` | `doing` | `done`). Task IDs (M1-1 …) match this spec.
 
