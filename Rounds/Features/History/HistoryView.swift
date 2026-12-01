@@ -41,5 +41,5 @@ struct HistoryView: View {
 }
 
 #Preview {
-    HistoryView().modelContainer(for: WorkoutLog.self, inMemory: true)
+    HistoryView().modelContainer(for: [WorkoutLog.self, BodyMeasurement.self], inMemory: true)
 }

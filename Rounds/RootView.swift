@@ -13,8 +13,7 @@ struct RootView: View {
                 HistoryView()
             }
             Tab("Peso", systemImage: "scalemass") {
-                ContentUnavailableView("Em breve", systemImage: "scalemass",
-                                       description: Text("O registro de peso chega no M4."))
+                WeightView()
             }
         }
         .tint(.orange)
@@ -23,5 +22,5 @@ struct RootView: View {
 
 #Preview {
     RootView()
-        .modelContainer(for: WorkoutLog.self, inMemory: true)
+        .modelContainer(for: [WorkoutLog.self, BodyMeasurement.self], inMemory: true)
 }

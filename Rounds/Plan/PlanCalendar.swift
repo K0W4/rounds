@@ -39,3 +39,14 @@ enum PlanCalendar {
         }
     }
 }
+
+extension TrainingPlan {
+    /// Date range of each phase (weeks 1–3, 4–7, 8–10 from the first Monday), for chart bands.
+    static var phaseIntervals: [(phase: Phase, interval: DateInterval)] {
+        [(Phase.base, 1, 3), (.build, 4, 7), (.cindy, 8, totalWeeks)].map { phase, firstWeek, lastWeek in
+            let start = calendar.date(byAdding: .day, value: (firstWeek - 1) * 7, to: firstWeekMonday)!
+            let end = calendar.date(byAdding: .day, value: lastWeek * 7, to: firstWeekMonday)!
+            return (phase, DateInterval(start: start, end: end))
+        }
+    }
+}
