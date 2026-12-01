@@ -23,12 +23,14 @@ final class TimerStore {
     func start(_ session: TimerSession) {
         self.session = session
         persist()
+        LiveActivityController.start(session)
     }
 
     /// Timer screen closed (saved, discarded or cancelled during the countdown).
     func clear() {
         session = nil
         UserDefaults.standard.removeObject(forKey: Self.key)
+        LiveActivityController.end()
     }
 
     func addRound() { session?.addRound(); changed() }
@@ -36,7 +38,10 @@ final class TimerStore {
     func setExtraReps(_ value: Int) { session?.setExtraReps(value); changed() }
     func stop(at date: Date) { session?.stop(at: date); changed() }
 
-    private func changed() { persist() }
+    private func changed() {
+        persist()
+        if let session { LiveActivityController.update(session) }
+    }
 
     private func persist() {
         guard let session, let data = try? JSONEncoder().encode(session.snapshot) else { return }

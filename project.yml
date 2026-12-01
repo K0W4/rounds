@@ -26,6 +26,24 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: Rounds
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_NSSupportsLiveActivities: YES
+    dependencies:
+      - target: RoundsWidgets
+  RoundsWidgets:
+    type: app-extension
+    platform: iOS
+    sources: [RoundsWidgets, Rounds/Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.k0w4.Rounds.Widgets
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Rounds
+        SKIP_INSTALL: YES
+    info:
+      path: RoundsWidgets/Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
   RoundsTests:
     type: bundle.unit-test
     platform: iOS
