@@ -30,6 +30,17 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_NSSupportsLiveActivities: YES
+    # iCloud sync: SwiftData mirrors the store to this CloudKit container automatically.
+    entitlements:
+      path: Rounds/Rounds.entitlements
+      properties:
+        com.apple.developer.icloud-container-identifiers: [iCloud.com.k0w4.Rounds]
+        com.apple.developer.icloud-services: [CloudKit]
+        aps-environment: development
+    info:
+      path: Rounds/Info.plist
+      properties:
+        UIBackgroundModes: [remote-notification]
     dependencies:
       - target: RoundsWidgets
   RoundsWidgets:
