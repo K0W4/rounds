@@ -22,7 +22,7 @@ Rounds is a personal iPhone app that runs Kowa's 10-week bodyweight plan (01/12/
 |---|---|
 | Location | `~/Developer/playground/Rounds`, public GitHub repo |
 | Distribution | Xcode direct install |
-| Platform | iOS 26+, iPhone only |
+| Platform | iOS 27+, iPhone only (raised from 26 on 2026-11-30) |
 | Plan source | Hardcoded in `TrainingPlan.swift`, mirrors `docs/training-plan.md` |
 | After 07/02/2027 | Keep repeating Phase 3 weekly schedule |
 | Cindy duration | Always 20 min in every phase (changed 2026-11-30); no separate test kind. Sat 06/02 is a Cindy instead of the optional day |
@@ -62,7 +62,7 @@ Rounds is a personal iPhone app that runs Kowa's 10-week bodyweight plan (01/12/
 
 ### Live Activity
 - Starts with any timer; ends with it.
-- Lock Screen / expanded Dynamic Island: kind, remaining time (`Text(timerInterval:)`, no push updates needed), rounds (AMRAP) or block (intervals), "+1 round" button (AMRAP only).
+- Lock Screen / expanded Dynamic Island: kind, remaining time (`Text(timerInterval:)`, no push updates needed), rounds and "+1 round" button (AMRAP only).
 - Compact/minimal Dynamic Island: remaining time + rounds.
 - Apple Watch Smart Stack via `.supplementalActivityFamilies([.small])`, with the same "+1 round" button.
 
@@ -149,7 +149,7 @@ Rounds/
 - [ ] M3-2 Widget extension + `TimerActivityAttributes` + Lock Screen / Dynamic Island layouts
 - [ ] M3-3 `AddRoundIntent` wired to the running timer
 - [ ] M3-4 Smart Stack `.small` layout with "+1 round"
-- [ ] M3-5 Interval timer Live Activity (block label, no button)
+- [ ] M3-5 Interval timer Live Activity (total time left, no block label: a suspended app can't update it at each block change)
 
 **Exit:** during an AMRAP, rounds go up from the Lock Screen and from the Watch, and the in-app counter matches. If the Watch button doesn't work (M3-1), the exit is the Lock Screen only and the Watch issue is recorded in Open questions.
 
@@ -161,6 +161,13 @@ Rounds/
 - [ ] M4-5 Weekly weigh-in notification with day/time setting
 
 **Exit:** the chart shows Kowa's real logged Cindy sessions (including the first one on 02/12) and at least one real weight entry with its delta card.
+
+### M5 — Polimento visual (HIG)
+- [ ] M5-1 Timer floating buttons (Parar / Ver resumo) with Liquid Glass (`.buttonStyle(.glass)`)
+- [ ] M5-2 Progress ring around the timer's time (Clock app style)
+- [ ] M5-3 Hoje card on a system fill (`.fill.tertiary`), orange only on title and buttons
+
+**Exit:** timer with progress ring and glass buttons; Hoje card on a system background; app checked with Reduce Motion and a large text size.
 
 ## Tracking
 Milestone and task status is mirrored in the **Rounds Tracker** artifact: https://claude.ai/artifact/Kc2stJsYtZN9Yv2ygFujkH (private; data in collections `milestones` and `tasks`, doc id = task code, `status` ∈ `todo` | `doing` | `done`). Task IDs (M1-1 …) match this spec.

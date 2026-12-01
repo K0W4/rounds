@@ -3,7 +3,7 @@
 Personal iOS workout app. Spec: `docs/superpowers/specs/2026-11-30-rounds-design.md`. Plan content: `docs/training-plan.md`.
 
 ## Stack
-- SwiftUI + SwiftData + Swift Charts + ActivityKit, iOS 26 minimum, iPhone only. No backend, no login, no third-party packages.
+- SwiftUI + SwiftData + Swift Charts + ActivityKit, iOS 27 minimum, iPhone only. No backend, no login, no third-party packages.
 - Installed on Kowa's iPhone straight from Xcode (no TestFlight / App Store).
 
 ## Build

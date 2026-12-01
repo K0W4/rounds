@@ -4,22 +4,24 @@ struct TodayView: View {
     /// Injected so previews (and later tests) can render any day of the plan.
     let date: Date
     @State private var manualDraft: WorkoutDraft?
-    @State private var session: TimerSession?
 
     var body: some View {
         NavigationStack {
-            ScrollView {
+            Group {
                 if let workout = PlanCalendar.workout(on: date) {
-                    VStack(alignment: .leading, spacing: 20) {
-                        header(for: workout)
-                        WorkoutCard(workout: workout)
-                        actions(for: workout)
-                        if workout.kind != .rest {
-                            WarmUpChecklist().id(workout.day)
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 20) {
+                            header(for: workout)
+                            WorkoutCard(workout: workout)
+                            actions(for: workout)
+                            if workout.kind != .rest {
+                                WarmUpChecklist().id(workout.day)
+                            }
                         }
+                        .padding()
                     }
-                    .padding()
                 } else {
+                    // Outside the ScrollView so it fills the screen and centers (HIG empty state).
                     ContentUnavailableView("O plano começa em 01/12",
                                            systemImage: "calendar",
                                            description: Text("Primeiro treino: esteira + core."))
@@ -34,7 +36,11 @@ struct TodayView: View {
             .sheet(item: $manualDraft) { draft in
                 WorkoutLogForm(title: "Registrar treino", draft: draft) { manualDraft = nil }
             }
-            .fullScreenCover(item: $session) { TimerScreen(session: $0) }
+            // A session restored at launch (app was killed mid-timer) reopens the cover by itself.
+            .fullScreenCover(item: Binding(get: { TimerStore.shared.session },
+                                           set: { if $0 == nil { TimerStore.shared.clear() } })) {
+                TimerScreen(session: $0)
+            }
         }
     }
 
@@ -76,7 +82,7 @@ struct TodayView: View {
 
     private func startButton(_ title: String, makeSession: @escaping @MainActor () -> TimerSession) -> some View {
         Button {
-            session = makeSession()
+            TimerStore.shared.start(makeSession())
         } label: {
             Label(title, systemImage: "play.fill").frame(maxWidth: .infinity)
         }

@@ -1,6 +1,6 @@
 import Foundation
 
-enum BlockKind: Sendable {
+enum BlockKind: String, Codable, Sendable {
     case amrap, warmup, fast, walk
 
     var label: String {
@@ -13,7 +13,7 @@ enum BlockKind: Sendable {
     }
 }
 
-struct TimerBlock: Equatable, Sendable {
+struct TimerBlock: Codable, Equatable, Sendable {
     let kind: BlockKind
     let seconds: Int
 }
