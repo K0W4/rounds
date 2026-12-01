@@ -12,9 +12,10 @@ enum Phase: Int, CaseIterable, Sendable {
     }
 }
 
-/// Raw values are persisted (SwiftData WorkoutLog in M2): never rename cases.
+/// Raw values are persisted (SwiftData WorkoutLog): never rename cases.
+/// A removed `test` case may still exist in stored logs; `WorkoutLog.kind` reads it as `.cindy`.
 enum WorkoutKind: String, Codable, Sendable {
-    case cindy, treadmillCore, optional, rest, test
+    case cindy, treadmillCore, optional, rest
 }
 
 struct IntervalSpec: Equatable, Sendable {
@@ -25,7 +26,6 @@ struct IntervalSpec: Equatable, Sendable {
 }
 
 struct PhaseContent: Equatable, Sendable {
-    let amrapMinutes: Int
     let cindyMovements: [String]
     let intervals: IntervalSpec
     let intervalAlternative: String?
@@ -50,9 +50,10 @@ enum TrainingPlan {
     /// Monday of plan week 1 (the plan starts on a Tuesday).
     static let firstWeekMonday = date(2026, 11, 30)
     static let totalWeeks = 10
-    static let testAMRAPMinutes = 20
-    static let initialTestDate = date(2026, 12, 2)
-    static let finalTestDate = date(2027, 2, 6)
+    /// Every Cindy is 20 min in every phase, so all sessions compare with each other.
+    static let cindyMinutes = 20
+    /// The plan closes with a Cindy on its last Saturday (instead of the optional day).
+    static let lastCindyDate = date(2027, 2, 6)
 
     static let warmUp = [
         "1 min de polichinelo",
@@ -74,7 +75,6 @@ enum TrainingPlan {
         switch phase {
         case .base:
             PhaseContent(
-                amrapMinutes: 12,
                 cindyMovements: [
                     "5 remadas invertidas embaixo de mesa firme (ou barra: 5 negativas de 3 s)",
                     "10 flexões inclinadas (mãos no sofá/cadeira)",
@@ -86,7 +86,6 @@ enum TrainingPlan {
             )
         case .build:
             PhaseContent(
-                amrapMinutes: 16,
                 cindyMovements: [
                     "5 remadas invertidas com pés mais à frente (ou barra: puxada com pulo + descida lenta)",
                     "10 flexões no chão (no joelho quando cansar)",
@@ -98,7 +97,6 @@ enum TrainingPlan {
             )
         case .cindy:
             PhaseContent(
-                amrapMinutes: 20,
                 cindyMovements: [
                     "5 barras",
                     "10 flexões",

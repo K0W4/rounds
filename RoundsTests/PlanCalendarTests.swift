@@ -26,24 +26,23 @@ struct PlanCalendarTests {
         #expect(w.kind == .treadmillCore)
     }
 
-    @Test func initialTestOverridesWednesdayCindy() throws {
+    @Test func firstCindyIsWednesdayAtTwentyMinutes() throws {
         let w = try #require(workout(2026, 12, 2))
-        #expect(w.kind == .test)
+        #expect(w.kind == .cindy)
+        #expect(w.phase == .base)
         #expect(w.amrapMinutes == 20)
-        #expect(w.testTitle == "Teste inicial")
     }
 
     @Test func saturdayIsOptionalWithPhaseAMRAP() throws {
         let w = try #require(workout(2026, 12, 5))
         #expect(w.kind == .optional)
-        #expect(w.amrapMinutes == 12)
+        #expect(w.amrapMinutes == 20)
     }
 
     @Test func sundayIsRest() throws {
         let w = try #require(workout(2026, 12, 6))
         #expect(w.kind == .rest)
         #expect(w.amrapMinutes == nil)
-        #expect(w.testTitle == nil)
     }
 
     @Test func lastDayOfPhase1IsWeek3() throws {
@@ -57,7 +56,7 @@ struct PlanCalendarTests {
         #expect(w.kind == .cindy)
         #expect(w.phase == .build)
         #expect(w.week == 4)
-        #expect(w.amrapMinutes == 16)
+        #expect(w.amrapMinutes == 20)
         #expect(w.content.intervals == IntervalSpec(warmupWalkMinutes: 5, rounds: 10, fastSeconds: 40, walkSeconds: 80))
     }
 
@@ -70,11 +69,11 @@ struct PlanCalendarTests {
         #expect(w.content.intervals == IntervalSpec(warmupWalkMinutes: 0, rounds: 10, fastSeconds: 60, walkSeconds: 60))
     }
 
-    @Test func finalTestIsSaturdayOfWeek10() throws {
+    @Test func lastSaturdayOfThePlanIsCindy() throws {
         let w = try #require(workout(2027, 2, 6))
-        #expect(w.kind == .test)
+        #expect(w.kind == .cindy)
+        #expect(w.amrapMinutes == 20)
         #expect(w.week == 10)
-        #expect(w.testTitle == "Teste final")
         #expect(!w.isPostPlan)
     }
 

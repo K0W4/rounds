@@ -8,7 +8,7 @@ Rounds is a personal iPhone app that runs Kowa's 10-week bodyweight plan (01/12/
 ## Goals
 - Open the app and know exactly what to do today, including warm-up.
 - Run a Cindy AMRAP or an interval session hands-free, counting rounds from the phone, Lock Screen or the Watch.
-- See progress: Cindy rounds over time (tests highlighted) and weight/waist trend against the plan's 0.3–0.7 kg/week target.
+- See progress: Cindy rounds over time (every Cindy is 20 min, so all sessions compare) and weight/waist trend against the plan's 0.3–0.7 kg/week target.
 
 ## Non-goals (MVP)
 - App Store / TestFlight distribution (installed from Xcode only).
@@ -25,7 +25,7 @@ Rounds is a personal iPhone app that runs Kowa's 10-week bodyweight plan (01/12/
 | Platform | iOS 26+, iPhone only |
 | Plan source | Hardcoded in `TrainingPlan.swift`, mirrors `docs/training-plan.md` |
 | After 07/02/2027 | Keep repeating Phase 3 weekly schedule |
-| Test days (02/12, 06/02) | Own workout kind `test`: Cindy 20 min, highlighted in chart |
+| Cindy duration | Always 20 min in every phase (changed 2026-11-30); no separate test kind. Sat 06/02 is a Cindy instead of the optional day |
 | Language | pt-BR UI only |
 | Timer in background | Screen kept awake + local notification at end + Live Activity |
 | Saving | Summary sheet prefilled at timer end; manual entry also available |
@@ -42,11 +42,10 @@ Rounds is a personal iPhone app that runs Kowa's 10-week bodyweight plan (01/12/
 ### Hoje
 - Header: date, phase name (Base / Construção / Cindy de verdade), week number (1–10, "pós-plano" after week 10).
 - Workout card by kind:
-  - **Cindy** — AMRAP duration (12/16/20 min) and the phase's movement variations. Button "Começar AMRAP".
+  - **Cindy** — AMRAP 20 min and the phase's movement variations. Button "Começar AMRAP".
   - **Esteira + core** — warm walk, interval blocks (8×30/90, 10×40/80, 10×60/60; Phase 3 also lists the 25-min incline walk alternative), core list. Button "Começar intervalos".
   - **Opcional (sáb)** — choose "Cindy livre" (AMRAP with phase duration) or "Caminhada 30–40 min" (log only).
   - **Descanso (dom)** — rest message, light walk suggestion.
-  - **Teste (02/12, 06/02)** — Cindy 20 min, labeled as initial/final test.
 - Warm-up checklist (5 items) shown on every training day.
 - "Registrar manualmente" entry point for sessions done without the timer.
 
@@ -69,7 +68,7 @@ Rounds is a personal iPhone app that runs Kowa's 10-week bodyweight plan (01/12/
 
 ### Histórico
 - List of sessions grouped by week (date, kind, rounds + extra reps / intervals).
-- Swift Charts: Cindy rounds per session (rounds + extraReps/30 as fractional score), test sessions marked with a distinct symbol; phase bands in the background.
+- Swift Charts: Cindy rounds per session (rounds + extraReps/30 as fractional score); phase bands in the background.
 - Swipe to delete / tap to edit.
 
 ### Peso
@@ -99,8 +98,8 @@ Rounds/
 ```
 
 ### Plan logic
-- `enum Phase { base, build, cindy }` with date ranges; `enum WorkoutKind { cindy, treadmillCore, optional, rest, test }`.
-- `func workout(on date: Date, calendar: Calendar) -> DayWorkout` — pure; uses weekday + phase lookup; test dates override; dates after 07/02/2027 map to Phase 3; dates before 01/12/2026 return a "plano começa em 01/12" state.
+- `enum Phase { base, build, cindy }` with date ranges; `enum WorkoutKind { cindy, treadmillCore, optional, rest }`.
+- `func workout(on date: Date, calendar: Calendar) -> DayWorkout` — pure; uses weekday + phase lookup; Sat 06/02/2027 overrides to Cindy; dates after 07/02/2027 map to Phase 3; dates before 01/12/2026 return a "plano começa em 01/12" state.
 - `DayWorkout` carries phase, week number, kind, AMRAP minutes or interval spec, movement/core text.
 
 ### Timers
@@ -115,12 +114,12 @@ Rounds/
 - Watch: `.supplementalActivityFamilies([.small])`. **Risk:** a 2024 developer forum report says App Intent buttons in Live Activities did nothing on watchOS 11 (Apple acknowledged a bug). M3 starts with a spike on Kowa's Watch; fallback is tapping the Smart Stack item to open the iPhone app, and a native watchOS app goes to "Later ideas".
 
 ### Data (SwiftData)
-- `WorkoutLog`: `date`, `kind` (raw string), `durationSeconds`, `rounds?`, `extraReps?`, `intervalsCompleted?`, `notes?`. `isTest` is derived (`kind == .test`). Saturday "Cindy livre" logs as `cindy`; the Saturday walk logs as `optional` with its duration.
+- `WorkoutLog`: `date`, `kind` (raw string), `durationSeconds`, `rounds?`, `extraReps?`, `intervalsCompleted?`, `notes?`. Legacy `test` rows read as `cindy`. Saturday "Cindy livre" logs as `cindy`; the Saturday walk logs as `optional` with its duration.
 - `BodyMeasurement`: `date`, `weightKg`, `waistCm?`.
 - Single `ModelContainer` in the app; widget extension does not touch SwiftData.
 
 ### Testing
-- `PlanCalendarTests`: 01/12/2026 → treadmillCore Phase 1 week 1; 02/12 → test 20 min; 05/12 → optional; 06/12 → rest; 21/12 → cindy 16 min Phase 2 week 4; 18/01/2027 → cindy 20 min Phase 3; 06/02 → test; 10/02/2027 → Phase 3 repeat; 30/11/2026 → before-plan state.
+- `PlanCalendarTests`: 01/12/2026 → treadmillCore Phase 1 week 1; 02/12 → cindy 20 min; 05/12 → optional; 06/12 → rest; 21/12 → cindy 20 min Phase 2 week 4; 18/01/2027 → cindy 20 min Phase 3; 06/02 → cindy 20 min; 10/02/2027 → Phase 3 repeat; 30/11/2026 → before-plan state.
 - `TimerMathTests`: remaining time at given instants, interval block at boundaries (0 s, exactly at transition, end), weekly weight delta classification.
 
 ## Milestones
@@ -156,18 +155,18 @@ Rounds/
 
 ### M4 — Histórico + Peso
 - [ ] M4-1 History list (grouped by week, edit/delete)
-- [ ] M4-2 Cindy rounds chart with test markers and phase bands
+- [ ] M4-2 Cindy rounds chart with phase bands
 - [ ] M4-3 `BodyMeasurement` + add entry form
 - [ ] M4-4 Weight + waist charts and weekly delta card
 - [ ] M4-5 Weekly weigh-in notification with day/time setting
 
-**Exit:** the chart shows Kowa's real logged Cindy sessions (including the 02/12 test entered manually) and at least one real weight entry with its delta card.
+**Exit:** the chart shows Kowa's real logged Cindy sessions (including the first one on 02/12) and at least one real weight entry with its delta card.
 
 ## Tracking
 Milestone and task status is mirrored in the **Rounds Tracker** artifact: https://claude.ai/artifact/Kc2stJsYtZN9Yv2ygFujkH (private; data in collections `milestones` and `tasks`, doc id = task code, `status` ∈ `todo` | `doing` | `done`). Task IDs (M1-1 …) match this spec.
 
 ## Timeline note
-The plan starts 01/12/2026 and the initial test is 02/12. The app won't be ready by then: write down the 02/12 test result (rounds + extra reps) and enter it via manual entry once M2 lands.
+The plan starts 01/12/2026 and the first Cindy is 02/12; M2 landed on 30/11, so it can be done with the timer.
 
 ## Later ideas (out of MVP)
 - Native watchOS app (start timer on the wrist, haptics on wrist) — only if M3-1 shows the Smart Stack button isn't enough.

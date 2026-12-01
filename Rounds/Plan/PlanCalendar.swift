@@ -12,15 +12,9 @@ struct DayWorkout: Equatable, Sendable {
 
     var amrapMinutes: Int? {
         switch kind {
-        case .cindy, .optional: content.amrapMinutes
-        case .test: TrainingPlan.testAMRAPMinutes
+        case .cindy, .optional: TrainingPlan.cindyMinutes
         case .treadmillCore, .rest: nil
         }
-    }
-
-    var testTitle: String? {
-        guard kind == .test else { return nil }
-        return day == TrainingPlan.initialTestDate ? "Teste inicial" : "Teste final"
     }
 }
 
@@ -36,7 +30,7 @@ enum PlanCalendar {
     }
 
     private static func kind(for day: Date) -> WorkoutKind {
-        if day == TrainingPlan.initialTestDate || day == TrainingPlan.finalTestDate { return .test }
+        if day == TrainingPlan.lastCindyDate { return .cindy }
         switch TrainingPlan.calendar.component(.weekday, from: day) { // 1 = Sunday ... 7 = Saturday
         case 2, 4, 6: return .cindy
         case 3, 5: return .treadmillCore

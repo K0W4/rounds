@@ -21,7 +21,7 @@ Fonte do conteúdo do app (`TrainingPlan.swift`). Perfil pessoal e dieta ficam f
 ## Fases
 
 ### Fase 1 — Base (semanas 1–3 · 01/12 a 20/12)
-**Cindy adaptado — AMRAP 12 min:**
+**Cindy adaptado — AMRAP 20 min:**
 - 5 puxadas → **remada invertida** embaixo de mesa firme (ou barra: 5 negativas de 3 s)
 - 10 flexões **inclinadas** (mãos no sofá/cadeira)
 - 15 agachamentos
@@ -29,7 +29,7 @@ Fonte do conteúdo do app (`TrainingPlan.swift`). Perfil pessoal e dieta ficam f
 **Esteira + core:** 5 min caminhada → 8× (30 s rápido / 90 s caminhando) → core 8 min: prancha 3×30 s, abdominal 3×12, dead bug 3×10.
 
 ### Fase 2 — Construção (semanas 4–7 · 21/12 a 17/01)
-**AMRAP 16 min:**
+**AMRAP 20 min:**
 - 5 puxadas → remada invertida com pés mais à frente (ou barra: puxada com pulo + descida lenta)
 - 10 flexões **no chão** (no joelho quando cansar)
 - 15 agachamentos
@@ -41,9 +41,10 @@ Fonte do conteúdo do app (`TrainingPlan.swift`). Perfil pessoal e dieta ficam f
 
 **Esteira + core:** 10× (60 s rápido / 60 s caminhando) **ou** 25 min caminhada inclinada (8–12%) → core 8 min: prancha 3×45 s, abdominal 3×15, elevação de pernas 3×12.
 
-## Testes (anotar rounds completos + reps extras)
-- **Qua 02/12 — Teste inicial:** Cindy 20 min com as adaptações que precisar.
-- **Sáb 06/02 — Teste final:** Cindy 20 min. Compare com o primeiro.
+## Comparativo (anotar rounds completos + reps extras)
+Todo Cindy é de 20 min, em todas as fases, então qualquer sessão compara com outra.
+- **Qua 02/12:** primeiro Cindy.
+- **Sáb 06/02:** o plano fecha com um Cindy (no lugar do opcional). Compare com o primeiro.
 
 ## Regras de progressão
 - Fechou mais rounds que na semana anterior com boa técnica? Está progredindo.

@@ -16,10 +16,10 @@ struct WorkoutDraft: Equatable, Identifiable {
     static func manual(for workout: DayWorkout?, on date: Date) -> WorkoutDraft {
         guard let workout else {
             return WorkoutDraft(date: date, kind: .cindy,
-                                durationSeconds: TrainingPlan.content(for: .base).amrapMinutes * 60)
+                                durationSeconds: TrainingPlan.cindyMinutes * 60)
         }
         switch workout.kind {
-        case .cindy, .test:
+        case .cindy:
             return WorkoutDraft(date: date, kind: workout.kind, durationSeconds: (workout.amrapMinutes ?? 0) * 60)
         case .treadmillCore:
             let spec = workout.content.intervals
@@ -34,17 +34,16 @@ struct WorkoutDraft: Equatable, Identifiable {
 
 extension WorkoutKind {
     /// What the log form offers. `.optional` means the Saturday walk; Saturday "Cindy livre" logs as `.cindy`.
-    static let loggable: [WorkoutKind] = [.cindy, .test, .treadmillCore, .optional]
+    static let loggable: [WorkoutKind] = [.cindy, .treadmillCore, .optional]
 
     var logTitle: String {
         switch self {
         case .cindy: "Cindy"
-        case .test: "Teste (Cindy 20 min)"
         case .treadmillCore: "Esteira + core"
         case .optional: "Caminhada"
         case .rest: "Descanso"
         }
     }
 
-    var isAMRAP: Bool { self == .cindy || self == .test }
+    var isAMRAP: Bool { self == .cindy }
 }
