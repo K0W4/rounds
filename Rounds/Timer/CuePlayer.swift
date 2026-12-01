@@ -2,8 +2,9 @@ import AVFoundation
 
 /// Short synthesized beeps (no audio assets). Category `.playback` so they play with the
 /// silent switch on; `.mixWithOthers` so music keeps playing.
-@MainActor
-final class CuePlayer {
+/// All audio work runs on a private serial queue: AVAudioSession calls can block, and on the
+/// main thread they freeze the UI (Xcode's "AVAudioSession Hang Risk").
+final class CuePlayer: @unchecked Sendable { // state is only touched on `queue`
     static let shared = CuePlayer()
 
     enum Cue {
@@ -22,27 +23,34 @@ final class CuePlayer {
     private let engine = AVAudioEngine()
     private let node = AVAudioPlayerNode()
     private let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)!
+    private let queue = DispatchQueue(label: "com.k0w4.Rounds.cues", qos: .userInteractive)
 
     private init() {
         engine.attach(node)
         try? engine.connectNode(node, to: engine.mainMixerNode, format: format) // beeps are best-effort
     }
 
-    func activate() {
+    func activate() { queue.async { self.activateNow() } }
+
+    func deactivate() { queue.async { self.deactivateNow() } }
+
+    func play(_ cue: Cue) { queue.async { self.playNow(cue) } }
+
+    private func activateNow() {
         let session = AVAudioSession.sharedInstance()
         try? session.setCategory(.playback, options: [.mixWithOthers])
         try? session.setActive(true)
         try? engine.start()
     }
 
-    func deactivate() {
+    private func deactivateNow() {
         node.stop()
         engine.stop()
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 
-    func play(_ cue: Cue) {
-        if !engine.isRunning { activate() } // restarts after interruptions (calls, Siri)
+    private func playNow(_ cue: Cue) {
+        if !engine.isRunning { activateNow() } // restarts after interruptions (calls, Siri)
         let frameCount = AVAudioFrameCount(cue.duration * format.sampleRate)
         guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frameCount) else { return }
         buffer.frameLength = frameCount

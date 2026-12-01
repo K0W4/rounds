@@ -104,6 +104,8 @@ struct AddRoundButton: View {
             }
             .buttonStyle(.borderedProminent)
             .tint(.orange)
+            // Apple Watch double tap (index + thumb) presses this button in the Smart Stack.
+            .handGestureShortcut(.primaryAction)
             .accessibilityLabel("Mais um round")
         }
     }

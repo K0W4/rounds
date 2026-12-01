@@ -5,6 +5,8 @@ options:
   deploymentTarget:
     iOS: "27.0"
   createIntermediateGroups: true
+  # Marks the project as upgraded for this Xcode (silences "Update to recommended settings").
+  xcodeVersion: "27.0"
 settings:
   base:
     DEVELOPMENT_TEAM: 2U54MVQ5ZR
