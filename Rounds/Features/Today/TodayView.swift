@@ -50,7 +50,7 @@ struct TodayView: View {
                 #endif
             }
             .sheet(item: $manualDraft) { draft in
-                WorkoutLogForm(title: "Registrar treino", draft: draft) { manualDraft = nil }
+                WorkoutLogForm(title: "Registrar treino", draft: draft) { _ in manualDraft = nil }
             }
             // A session restored at launch (app was killed mid-timer) reopens the cover by itself.
             .fullScreenCover(item: Binding(get: { TimerStore.shared.session },

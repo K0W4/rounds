@@ -24,14 +24,22 @@ final class TimerStore {
         self.session = session
         persist()
         LiveActivityController.start(session)
+        syncWatch()
+        PhoneSync.shared.launchWatchApp(for: session.snapshot)
     }
 
     /// Timer screen closed (saved, discarded or cancelled during the countdown).
-    func clear() {
+    /// `savedToLog` tells the Watch to save or discard its Health workout.
+    func clear(savedToLog: Bool = false) {
+        let hadSession = session != nil
         session = nil
         UserDefaults.standard.removeObject(forKey: Self.key)
         LiveActivityController.end()
+        // Only once: the cover's binding calls clear() again after a summary save.
+        if hadSession { PhoneSync.shared.send(.init(snapshot: nil, savedToLog: savedToLog)) }
     }
+
+    func syncWatch() { PhoneSync.shared.send(.init(snapshot: session?.snapshot)) }
 
     func addRound() { session?.addRound(); changed() }
     func undoRound() { session?.undoRound(); changed() }
@@ -40,6 +48,7 @@ final class TimerStore {
     private func changed() {
         persist()
         if let session { LiveActivityController.update(session) }
+        syncWatch()
     }
 
     private func persist() {

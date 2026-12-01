@@ -26,7 +26,10 @@ struct TimerScreen: View {
             Button("Parar e revisar", role: .destructive, action: stop)
         }
         .sheet(item: $summary) { draft in
-            WorkoutLogForm(title: "Resumo", draft: draft, confirmsDiscard: true) { dismiss() }
+            WorkoutLogForm(title: "Resumo", draft: draft, confirmsDiscard: true) { saved in
+                store.clear(savedToLog: saved)
+                dismiss()
+            }
         }
         .onAppear {
             UIApplication.shared.isIdleTimerDisabled = true
