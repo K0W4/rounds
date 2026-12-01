@@ -5,8 +5,8 @@ import WidgetKit
 struct TimerLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: TimerActivityAttributes.self) { context in
+            // System background and text colors: readable on light and dark Lock Screens.
             TimerActivityView(context: context)
-                .activityBackgroundTint(.black)
                 .activitySystemActionForegroundColor(.orange)
         } dynamicIsland: { context in
             DynamicIsland {
@@ -63,7 +63,6 @@ struct TimerActivityView: View {
                     AddRoundButton(context: context)
                 }
             }
-            .foregroundStyle(.white)
             .padding()
         }
     }
@@ -88,8 +87,9 @@ struct AddRoundButton: View {
     var body: some View {
         if context.attributes.isAMRAP && !context.state.isStopped {
             Button(intent: AddRoundIntent()) {
-                Label("+1", systemImage: "plus").font(.headline)
+                Label("Round", systemImage: "plus").font(.headline)
             }
+            .buttonStyle(.borderedProminent)
             .tint(.orange)
             .accessibilityLabel("Mais um round")
         }
@@ -106,4 +106,29 @@ struct CompactBadge: View {
             Image(systemName: "figure.run").foregroundStyle(.orange)
         }
     }
+}
+
+// Xcode previews: see every layout without running a timer.
+extension TimerActivityAttributes {
+    fileprivate static let previewCindy = TimerActivityAttributes(
+        title: "Cindy", isAMRAP: true, workStart: .now, endDate: .now.addingTimeInterval(1200))
+}
+
+#Preview("Tela bloqueada", as: .content, using: TimerActivityAttributes.previewCindy) {
+    TimerLiveActivity()
+} contentStates: {
+    TimerActivityAttributes.ContentState(rounds: 0, isStopped: false)
+    TimerActivityAttributes.ContentState(rounds: 7, isStopped: false)
+}
+
+#Preview("Ilha expandida", as: .dynamicIsland(.expanded), using: TimerActivityAttributes.previewCindy) {
+    TimerLiveActivity()
+} contentStates: {
+    TimerActivityAttributes.ContentState(rounds: 7, isStopped: false)
+}
+
+#Preview("Ilha compacta", as: .dynamicIsland(.compact), using: TimerActivityAttributes.previewCindy) {
+    TimerLiveActivity()
+} contentStates: {
+    TimerActivityAttributes.ContentState(rounds: 7, isStopped: false)
 }
