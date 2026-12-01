@@ -29,9 +29,25 @@ struct TodayView: View {
             }
             .navigationTitle("Hoje")
             .toolbar {
-                Button("Registrar manualmente", systemImage: "square.and.pencil") {
-                    manualDraft = .manual(for: PlanCalendar.workout(on: date), on: date)
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Registrar manualmente", systemImage: "square.and.pencil") {
+                        manualDraft = .manual(for: PlanCalendar.workout(on: date), on: date)
+                    }
                 }
+                #if DEBUG
+                // Debug builds only (Xcode installs): short timers to test Live Activity and Watch any day.
+                ToolbarItem(placement: .topBarLeading) {
+                    Menu("Teste", systemImage: "hammer") {
+                        Button("Cindy de teste (2 min)") {
+                            TimerStore.shared.start(.amrap(kind: .cindy, minutes: 2, startDate: .now))
+                        }
+                        Button("Intervalos de teste (4 × 20 s)") {
+                            let blocks = [BlockKind.fast, .walk, .fast, .walk].map { TimerBlock(kind: $0, seconds: 20) }
+                            TimerStore.shared.start(TimerSession(kind: .treadmillCore, blocks: blocks, startDate: .now))
+                        }
+                    }
+                }
+                #endif
             }
             .sheet(item: $manualDraft) { draft in
                 WorkoutLogForm(title: "Registrar treino", draft: draft) { manualDraft = nil }
