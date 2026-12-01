@@ -17,7 +17,11 @@ struct TimerLiveActivity: Widget {
                     if context.attributes.isAMRAP { Text("\(context.state.rounds) rounds").font(.headline) }
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    RemainingText(context: context).font(.largeTitle.bold().monospacedDigit())
+                    HStack {
+                        RemainingText(context: context).font(.largeTitle.bold().monospacedDigit())
+                        Spacer()
+                        AddRoundButton(context: context)
+                    }
                 }
             } compactLeading: {
                 RemainingText(context: context).monospacedDigit().frame(maxWidth: 56)
@@ -42,6 +46,7 @@ struct TimerActivityView: View {
             VStack(spacing: 4) {
                 RemainingText(context: context).font(.title3.bold().monospacedDigit())
                 if context.attributes.isAMRAP { Text("\(context.state.rounds) rounds") }
+                AddRoundButton(context: context)
             }
         } else {
             HStack {
@@ -55,6 +60,7 @@ struct TimerActivityView: View {
                     Text("\(context.state.rounds)")
                         .font(.system(size: 44, weight: .black, design: .rounded))
                         .foregroundStyle(.orange)
+                    AddRoundButton(context: context)
                 }
             }
             .foregroundStyle(.white)
@@ -71,6 +77,21 @@ struct RemainingText: View {
             Text("Parado")
         } else {
             Text(timerInterval: context.attributes.workStart...context.attributes.endDate, countsDown: true)
+        }
+    }
+}
+
+/// "+1 round" for running AMRAPs; nothing for intervals or a stopped timer.
+struct AddRoundButton: View {
+    let context: ActivityViewContext<TimerActivityAttributes>
+
+    var body: some View {
+        if context.attributes.isAMRAP && !context.state.isStopped {
+            Button(intent: AddRoundIntent()) {
+                Label("+1", systemImage: "plus").font(.headline)
+            }
+            .tint(.orange)
+            .accessibilityLabel("Mais um round")
         }
     }
 }

@@ -62,7 +62,7 @@ Rounds is a personal iPhone app that runs Kowa's 10-week bodyweight plan (01/12/
 
 ### Live Activity
 - Starts with any timer; ends with it.
-- Lock Screen / expanded Dynamic Island: kind, remaining time (`Text(timerInterval:)`, no push updates needed), rounds (AMRAP) or block (intervals), "+1 round" button (AMRAP only).
+- Lock Screen / expanded Dynamic Island: kind, remaining time (`Text(timerInterval:)`, no push updates needed), rounds and "+1 round" button (AMRAP only).
 - Compact/minimal Dynamic Island: remaining time + rounds.
 - Apple Watch Smart Stack via `.supplementalActivityFamilies([.small])`, with the same "+1 round" button.
 
@@ -149,7 +149,7 @@ Rounds/
 - [ ] M3-2 Widget extension + `TimerActivityAttributes` + Lock Screen / Dynamic Island layouts
 - [ ] M3-3 `AddRoundIntent` wired to the running timer
 - [ ] M3-4 Smart Stack `.small` layout with "+1 round"
-- [ ] M3-5 Interval timer Live Activity (block label, no button)
+- [ ] M3-5 Interval timer Live Activity (total time left, no block label: a suspended app can't update it at each block change)
 
 **Exit:** during an AMRAP, rounds go up from the Lock Screen and from the Watch, and the in-app counter matches. If the Watch button doesn't work (M3-1), the exit is the Lock Screen only and the Watch issue is recorded in Open questions.
 
