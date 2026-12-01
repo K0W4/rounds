@@ -22,7 +22,7 @@ Rounds is a personal iPhone app that runs Kowa's 10-week bodyweight plan (01/12/
 |---|---|
 | Location | `~/Developer/playground/Rounds`, public GitHub repo |
 | Distribution | Xcode direct install |
-| Platform | iOS 26+, iPhone only |
+| Platform | iOS 27+, iPhone only (raised from 26 on 2026-11-30) |
 | Plan source | Hardcoded in `TrainingPlan.swift`, mirrors `docs/training-plan.md` |
 | After 07/02/2027 | Keep repeating Phase 3 weekly schedule |
 | Cindy duration | Always 20 min in every phase (changed 2026-11-30); no separate test kind. Sat 06/02 is a Cindy instead of the optional day |

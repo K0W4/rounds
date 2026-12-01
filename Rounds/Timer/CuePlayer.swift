@@ -25,7 +25,7 @@ final class CuePlayer {
 
     private init() {
         engine.attach(node)
-        engine.connect(node, to: engine.mainMixerNode, format: format)
+        try? engine.connectNode(node, to: engine.mainMixerNode, format: format) // beeps are best-effort
     }
 
     func activate() {
@@ -53,6 +53,6 @@ final class CuePlayer {
             samples[i] = Float(sin(2 * .pi * cue.frequency * t) * 0.6 * fadeOut)
         }
         node.scheduleBuffer(buffer)
-        node.play()
+        try? node.playAudio()
     }
 }
