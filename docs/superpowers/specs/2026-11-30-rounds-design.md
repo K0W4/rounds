@@ -169,6 +169,15 @@ Rounds/
 
 **Exit:** timer with progress ring and glass buttons; Hoje card on a system background; app checked with Reduce Motion and a large text size.
 
+### M6 — App nativo no Apple Watch
+- [ ] M6-1 watchOS app target (XcodeGen) embedded in the iPhone app
+- [ ] M6-2 WatchConnectivity sync: running timer state iPhone ↔ Watch (start, rounds, stop)
+- [ ] M6-3 Watch timer screen: time left, rounds, big "+ Round" and "Desfazer"
+- [ ] M6-4 Double tap (`.handGestureShortcut(.primaryAction)`) adds a round; screen stays on during the workout
+- [ ] M6-5 On-device check during a real Cindy
+
+**Exit:** during a Cindy, the Watch app stays open, "+ Round" (tap or double tap) and "Desfazer" update the iPhone counter, and both show the same rounds.
+
 ## Tracking
 Milestone and task status is mirrored in the **Rounds Tracker** artifact: https://claude.ai/artifact/Kc2stJsYtZN9Yv2ygFujkH (private; data in collections `milestones` and `tasks`, doc id = task code, `status` ∈ `todo` | `doing` | `done`). Task IDs (M1-1 …) match this spec.
 
