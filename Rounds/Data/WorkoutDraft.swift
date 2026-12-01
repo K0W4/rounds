@@ -6,7 +6,6 @@ struct WorkoutDraft: Equatable, Identifiable {
     var kind: WorkoutKind
     var durationSeconds: Int
     var rounds = 0
-    var extraReps = 0
     var intervalsCompleted = 0
     var notes = ""
 

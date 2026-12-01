@@ -10,7 +10,6 @@ final class TimerSession: Identifiable {
     let kind: WorkoutKind
     let clock: TimerClock
     private(set) var rounds = 0
-    private(set) var extraReps = 0
     /// Set when the user stops early; freezes the display at that instant.
     private(set) var stoppedAt: Date?
 
@@ -26,17 +25,15 @@ final class TimerSession: Identifiable {
     convenience init(snapshot: TimerSnapshot) {
         self.init(kind: snapshot.kind, blocks: snapshot.blocks, startDate: snapshot.startDate)
         rounds = snapshot.rounds
-        extraReps = snapshot.extraReps
         stoppedAt = snapshot.stoppedAt
     }
 
     var snapshot: TimerSnapshot {
         TimerSnapshot(kind: kind, startDate: clock.startDate, blocks: clock.blocks,
-                      rounds: rounds, extraReps: extraReps, stoppedAt: stoppedAt)
+                      rounds: rounds, stoppedAt: stoppedAt)
     }
 
     func addRound() { rounds += 1 }
-    func setExtraReps(_ value: Int) { extraReps = value }
     func undoRound() { rounds = max(0, rounds - 1) }
     func stop(at date: Date) { stoppedAt = date }
 
@@ -44,7 +41,7 @@ final class TimerSession: Identifiable {
     func draft(at now: Date) -> WorkoutDraft {
         WorkoutDraft(date: clock.startDate, kind: kind,
                      durationSeconds: clock.workedSeconds(at: now),
-                     rounds: rounds, extraReps: extraReps,
+                     rounds: rounds,
                      intervalsCompleted: clock.completedBlocks(of: .fast, at: now))
     }
 }

@@ -34,7 +34,7 @@ struct HistoryView: View {
 
     private func detail(for log: WorkoutLog) -> String {
         let minutes = "\(log.durationSeconds / 60) min"
-        if let rounds = log.rounds { return "\(rounds) rounds + \(log.extraReps ?? 0) reps · \(minutes)" }
+        if let rounds = log.rounds { return "\(rounds) rounds · \(minutes)" }
         if let intervals = log.intervalsCompleted { return "\(intervals) intervalos · \(minutes)" }
         return minutes
     }
