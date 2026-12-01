@@ -109,15 +109,9 @@ struct TimerScreen: View {
             }
             .accessibilityLabel("Mais um round")
             .accessibilityValue("\(session.rounds) rounds")
-            HStack {
-                Button("Desfazer", systemImage: "arrow.uturn.backward", action: store.undoRound)
-                    .disabled(session.rounds == 0)
-                Spacer()
-                Stepper(value: Binding(get: { session.extraReps }, set: store.setExtraReps), in: 0...29) {
-                    Text("Reps extras: \(session.extraReps)")
-                }
-                .fixedSize()
-            }
+            Button("Desfazer", systemImage: "arrow.uturn.backward", action: store.undoRound)
+                .disabled(session.rounds == 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

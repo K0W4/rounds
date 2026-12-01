@@ -6,7 +6,7 @@ struct TimerSnapshotTests {
     private let start = TrainingPlan.date(2026, 12, 2)
     private func snapshot(stoppedAt: Date? = nil) -> TimerSnapshot {
         TimerSnapshot(kind: .cindy, startDate: start, blocks: [TimerBlock(kind: .amrap, seconds: 1200)],
-                      rounds: 7, extraReps: 12, stoppedAt: stoppedAt)
+                      rounds: 7, stoppedAt: stoppedAt)
     }
     private func at(_ seconds: TimeInterval) -> Date { start.addingTimeInterval(seconds) }
 

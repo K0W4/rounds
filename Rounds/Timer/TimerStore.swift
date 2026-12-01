@@ -35,7 +35,6 @@ final class TimerStore {
 
     func addRound() { session?.addRound(); changed() }
     func undoRound() { session?.undoRound(); changed() }
-    func setExtraReps(_ value: Int) { session?.setExtraReps(value); changed() }
     func stop(at date: Date) { session?.stop(at: date); changed() }
 
     private func changed() {

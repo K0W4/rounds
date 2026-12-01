@@ -10,6 +10,7 @@ final class WorkoutLog {
     var kindRaw: String = WorkoutKind.cindy.rawValue
     var durationSeconds: Int = 0
     var rounds: Int?
+    /// Legacy: extra reps were dropped (rounds only). Kept so stored/synced rows need no migration.
     var extraReps: Int?
     var intervalsCompleted: Int?
     var notes: String?
@@ -21,7 +22,6 @@ final class WorkoutLog {
         kindRaw = draft.kind.rawValue
         durationSeconds = draft.durationSeconds
         rounds = draft.kind.isAMRAP ? draft.rounds : nil
-        extraReps = draft.kind.isAMRAP ? draft.extraReps : nil
         intervalsCompleted = draft.kind == .treadmillCore ? draft.intervalsCompleted : nil
         notes = draft.notes.isEmpty ? nil : draft.notes
     }

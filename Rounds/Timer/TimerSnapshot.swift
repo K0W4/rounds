@@ -9,7 +9,6 @@ struct TimerSnapshot: Codable, Equatable, Sendable {
     var startDate: Date
     var blocks: [TimerBlock]
     var rounds: Int
-    var extraReps: Int
     var stoppedAt: Date?
 
     func shouldRestore(at now: Date) -> Bool {

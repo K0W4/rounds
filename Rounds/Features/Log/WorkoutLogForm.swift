@@ -34,7 +34,6 @@ struct WorkoutLogForm: View {
                 if draft.kind.isAMRAP {
                     Section("Resultado") {
                         Stepper("Rounds: \(draft.rounds)", value: $draft.rounds, in: 0...99)
-                        Stepper("Reps extras: \(draft.extraReps)", value: $draft.extraReps, in: 0...29)
                     }
                 }
                 if draft.kind == .treadmillCore {
@@ -92,7 +91,7 @@ struct WorkoutLogForm: View {
 
 #Preview {
     WorkoutLogForm(title: "Resumo",
-                   draft: WorkoutDraft(date: .now, kind: .cindy, durationSeconds: 720, rounds: 7, extraReps: 12),
+                   draft: WorkoutDraft(date: .now, kind: .cindy, durationSeconds: 720, rounds: 7),
                    confirmsDiscard: true) {}
         .modelContainer(for: WorkoutLog.self, inMemory: true)
 }
