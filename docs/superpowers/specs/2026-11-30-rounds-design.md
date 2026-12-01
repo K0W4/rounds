@@ -29,7 +29,8 @@ Rounds is a personal iPhone app that runs Kowa's 10-week bodyweight plan (01/12/
 | Language | pt-BR UI only |
 | Timer in background | Screen kept awake + local notification at end + Live Activity |
 | Saving | Summary sheet prefilled at timer end; manual entry also available |
-| AMRAP cues | 3-2-1 countdown at start, sound + haptic at end |
+| AMRAP cues | 3-2-1 countdown at start, sound + haptic at end; sounds play with the silent switch on (`.playback`, mixed with music) |
+| Pause | No pause in the MVP; "Parar" asks for confirmation and opens the summary |
 | Navigation | 3 tabs: Hoje, Histórico, Peso |
 | Weight reminder | Weekly repeating local notification |
 | Weight insight | Weekly delta vs 0.3–0.7 kg target band |
@@ -89,7 +90,7 @@ Rounds is a personal iPhone app that runs Kowa's 10-week bodyweight plan (01/12/
 ```
 Rounds/
   Plan/        TrainingPlan.swift (static data), PlanCalendar.swift (pure date → DayWorkout)
-  Timer/       AMRAPTimer.swift, IntervalTimer.swift (@Observable, start-Date based), TimerView(s)
+  Timer/       TimerClock.swift (pure math, both timers), TimerSession.swift (@Observable), TimerScreen.swift, CuePlayer.swift
   LiveActivity/ LiveActivityController.swift (ActivityKit start/update/end)
   Shared/      TimerActivityAttributes.swift, AddRoundIntent.swift
   Data/        WorkoutLog.swift, BodyMeasurement.swift (SwiftData @Model)
@@ -103,7 +104,7 @@ Rounds/
 - `DayWorkout` carries phase, week number, kind, AMRAP minutes or interval spec, movement/core text.
 
 ### Timers
-- State: `startDate`, `duration`, `pausedAt?`; remaining = `duration − (now − startDate)`, computed on each `TimelineView` tick. No tick counting → no drift.
+- State: `startDate` + block list (AMRAP = one block), no pause; remaining = `total − (now − workStart)`, computed on each `TimelineView` tick. No tick counting → no drift.
 - Interval timer derives the current block from elapsed time and the block list (pure function, tested).
 - `UIApplication.shared.isIdleTimerDisabled = true` while running.
 - On start: schedule a `UNTimeIntervalNotificationTrigger` for the end; cancel it if stopped early.
@@ -114,7 +115,7 @@ Rounds/
 - Watch: `.supplementalActivityFamilies([.small])`. **Risk:** a 2024 developer forum report says App Intent buttons in Live Activities did nothing on watchOS 11 (Apple acknowledged a bug). M3 starts with a spike on Kowa's Watch; fallback is tapping the Smart Stack item to open the iPhone app, and a native watchOS app goes to "Later ideas".
 
 ### Data (SwiftData)
-- `WorkoutLog`: `date`, `kind` (raw string), `durationSeconds`, `rounds?`, `extraReps?`, `intervalsCompleted?`, `isTest`, `notes?`.
+- `WorkoutLog`: `date`, `kind` (raw string), `durationSeconds`, `rounds?`, `extraReps?`, `intervalsCompleted?`, `notes?`. `isTest` is derived (`kind == .test`). Saturday "Cindy livre" logs as `cindy`; the Saturday walk logs as `optional` with its duration.
 - `BodyMeasurement`: `date`, `weightKg`, `waistCm?`.
 - Single `ModelContainer` in the app; widget extension does not touch SwiftData.
 
@@ -179,4 +180,4 @@ The plan starts 01/12/2026 and the initial test is 02/12. The app won't be ready
 |---|---|
 | Does the `LiveActivityIntent` button work in the Watch Smart Stack on Kowa's current watchOS? | M3-1 |
 | Rounds chart score: is `rounds + extraReps/30` readable, or show rounds and reps separately? | M4-2 |
-| Do Saturday "Caminhada" sessions need a duration field, or just "done"? | M2-6 |
+| Do Saturday "Caminhada" sessions need a duration field, or just "done"? | **Resolved (M2):** duration in minutes, default 30 |
