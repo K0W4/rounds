@@ -47,8 +47,10 @@ struct TimerScreen: View {
             Spacer()
             if summary == nil {
                 Button("Parar", role: .destructive) { askingStop = true }
+                    .buttonStyle(.glass)
             } else {
                 Button("Ver resumo", action: showSummary) // escape hatch if the sheet was dropped
+                    .buttonStyle(.glass)
             }
         }
         .padding(.horizontal)
@@ -87,10 +89,13 @@ struct TimerScreen: View {
 
     private func amrapView(remaining: TimeInterval) -> some View {
         VStack(spacing: 16) {
-            Text(clockText(remaining))
-                .font(.system(size: 96, weight: .bold, design: .rounded).monospacedDigit())
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
+            ProgressRing(progress: remaining / Double(session.clock.totalSeconds), color: .orange) {
+                Text(clockText(remaining))
+                    .font(.system(size: 96, weight: .bold, design: .rounded).monospacedDigit())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.3)
+            }
+            .frame(maxHeight: 280)
             Button(action: store.addRound) {
                 VStack(spacing: 8) {
                     Text("\(session.rounds)")
@@ -126,10 +131,13 @@ struct TimerScreen: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
                 .foregroundStyle(color(for: block.kind))
-            Text(clockText(blockRemaining))
-                .font(.system(size: 120, weight: .bold, design: .rounded).monospacedDigit())
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
+            ProgressRing(progress: blockRemaining / Double(block.seconds), color: color(for: block.kind)) {
+                Text(clockText(blockRemaining))
+                    .font(.system(size: 120, weight: .bold, design: .rounded).monospacedDigit())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.3)
+            }
+            .frame(maxHeight: 320)
             Text(round == 0 ? "\(total) intervalos a seguir" : "Round \(round)/\(total)")
                 .font(.title2.bold())
             Text("Total restante \(clockText(totalRemaining))")
@@ -190,6 +198,25 @@ struct TimerScreen: View {
         }
         store.stop(at: now)
         summary = session.draft(at: now)
+    }
+}
+
+/// Clock-app style ring that empties as time runs out (1 = full, 0 = empty).
+private struct ProgressRing<Content: View>: View {
+    let progress: Double
+    let color: Color
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ZStack {
+            Circle().stroke(color.opacity(0.2), lineWidth: 14)
+            Circle()
+                .trim(from: 0, to: max(0, min(1, progress)))
+                .stroke(color, style: StrokeStyle(lineWidth: 14, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            content.padding(32)
+        }
+        .aspectRatio(1, contentMode: .fit)
     }
 }
 

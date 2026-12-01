@@ -7,6 +7,7 @@ struct WorkoutCard: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title)
                 .font(.title2.bold())
+                .foregroundStyle(.orange)
                 .accessibilityAddTraits(.isHeader)
             if let subtitle {
                 Text(subtitle)
@@ -29,7 +30,7 @@ struct WorkoutCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
-        .background(.orange.opacity(0.12), in: .rect(cornerRadius: 16))
+        .background(.fill.tertiary, in: .rect(cornerRadius: 16))
     }
 
     private var amrap: Int { workout.amrapMinutes ?? 0 }
