@@ -17,12 +17,20 @@ final class WorkoutLog {
 
     var kind: WorkoutKind { WorkoutKind(rawValue: kindRaw) ?? .cindy }
 
-    init(_ draft: WorkoutDraft) {
+    init(_ draft: WorkoutDraft) { apply(draft) }
+
+    func apply(_ draft: WorkoutDraft) {
         date = draft.date
         kindRaw = draft.kind.rawValue
         durationSeconds = draft.durationSeconds
         rounds = draft.kind.isAMRAP ? draft.rounds : nil
         intervalsCompleted = draft.kind == .treadmillCore ? draft.intervalsCompleted : nil
         notes = draft.notes.isEmpty ? nil : draft.notes
+    }
+
+    /// Editable copy for the log form.
+    var draft: WorkoutDraft {
+        WorkoutDraft(date: date, kind: kind, durationSeconds: durationSeconds, rounds: rounds ?? 0,
+                     intervalsCompleted: intervalsCompleted ?? 0, notes: notes ?? "")
     }
 }
