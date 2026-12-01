@@ -68,14 +68,14 @@ Rounds is a personal iPhone app that runs Kowa's 10-week bodyweight plan (01/12/
 
 ### Histórico
 - List of sessions grouped by week (date, kind, rounds + extra reps / intervals).
-- Swift Charts: Cindy rounds per session (rounds + extraReps/30 as fractional score); phase bands in the background.
+- Swift Charts: Cindy rounds per session (rounds only, extra reps were dropped); phase bands in the background.
 - Swipe to delete / tap to edit.
 
 ### Peso
 - Add entry: date (default today), weight (kg, 1 decimal), waist (cm, 1 decimal, optional).
 - Chart: weight line; waist in a second chart below.
 - Weekly delta card: latest vs previous entry ~7 days earlier, colored inside/outside the 0.3–0.7 kg loss band.
-- Settings row: weekly reminder day + time (default Saturday 08:00), toggle on/off.
+- Settings row: weekly reminder day + time (default Saturday 08:00), toggle on/off (off until turned on, so no permission prompt on first open).
 
 ## Technical architecture
 
@@ -201,6 +201,6 @@ The plan starts 01/12/2026 and the first Cindy is 02/12; M2 landed on 30/11, so 
 | Question | Resolved in |
 |---|---|
 | Does the `LiveActivityIntent` button work in the Watch Smart Stack on Kowa's current watchOS? | M3-1 |
-| Rounds chart score: is `rounds + extraReps/30` readable, or show rounds and reps separately? | M4-2 |
+| Rounds chart score: is `rounds + extraReps/30` readable, or show rounds and reps separately? | **Resolved (M4):** rounds only (extra reps were dropped) |
 | Do Saturday "Caminhada" sessions need a duration field, or just "done"? | **Resolved (M2):** duration in minutes, default 30 |
 | Does the Watch app open by itself (`startWatchApp`) and stay on screen during a full Cindy? | M6-5 |

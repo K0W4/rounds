@@ -6,6 +6,8 @@ struct WorkoutLogForm: View {
     let title: String
     /// Timer summaries ask before throwing a finished workout away; manual entry just cancels.
     let confirmsDiscard: Bool
+    /// Set when editing a saved session from Histórico: Save updates it instead of inserting.
+    let editing: WorkoutLog?
     let onFinish: (_ saved: Bool) -> Void
 
     @State private var draft: WorkoutDraft
@@ -14,9 +16,10 @@ struct WorkoutLogForm: View {
     @State private var isSaving = false
     @Environment(\.modelContext) private var modelContext
 
-    init(title: String, draft: WorkoutDraft, confirmsDiscard: Bool = false, onFinish: @escaping (_ saved: Bool) -> Void) {
+    init(title: String, draft: WorkoutDraft, confirmsDiscard: Bool = false, editing: WorkoutLog? = nil, onFinish: @escaping (_ saved: Bool) -> Void) {
         self.title = title
         self.confirmsDiscard = confirmsDiscard
+        self.editing = editing
         self.onFinish = onFinish
         _draft = State(initialValue: draft)
     }
@@ -56,6 +59,12 @@ struct WorkoutLogForm: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Salvar") {
                         isSaving = true
+                        if let editing {
+                            editing.apply(draft)
+                            try? modelContext.save()
+                            onFinish(true)
+                            return
+                        }
                         let log = WorkoutLog(draft)
                         modelContext.insert(log)
                         do {
