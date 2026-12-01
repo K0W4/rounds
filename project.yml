@@ -26,6 +26,17 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: Rounds
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+    # iCloud sync: SwiftData mirrors the store to this CloudKit container automatically.
+    entitlements:
+      path: Rounds/Rounds.entitlements
+      properties:
+        com.apple.developer.icloud-container-identifiers: [iCloud.com.k0w4.Rounds]
+        com.apple.developer.icloud-services: [CloudKit]
+        aps-environment: development
+    info:
+      path: Rounds/Info.plist
+      properties:
+        UIBackgroundModes: [remote-notification]
   RoundsTests:
     type: bundle.unit-test
     platform: iOS

@@ -1,12 +1,14 @@
 import Foundation
 import SwiftData
 
+/// Synced to iCloud (CloudKit): every stored property needs a default or must be optional,
+/// and no `@Attribute(.unique)`.
 @Model
 final class WorkoutLog {
-    var date: Date
+    var date: Date = Date.distantPast
     /// `WorkoutKind.rawValue`. `optional` = Saturday walk; Saturday "Cindy livre" is stored as `cindy`.
-    var kindRaw: String
-    var durationSeconds: Int
+    var kindRaw: String = WorkoutKind.cindy.rawValue
+    var durationSeconds: Int = 0
     var rounds: Int?
     var extraReps: Int?
     var intervalsCompleted: Int?
